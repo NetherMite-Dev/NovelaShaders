@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alpine Snow Village — Procedural 3D World</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b121c; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    #canvas-container { position: fixed; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+    #canvas-container:active { cursor: grabbing; }
+    .glass-panel { background: rgba(12, 19, 30, 0.74); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,0.13); box-shadow: 0 12px 36px rgba(0,0,0,0.42); }
+    input[type="range"] { -webkit-appearance: none; appearance: none; background: rgba(255,255,255,0.16); height: 5px; border-radius: 999px; outline: none; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #f59e0b; border: 2px solid #fff; cursor: pointer; }
+    .preset-btn.active { background: rgba(245,158,11,0.25); border-color: rgba(245,158,11,0.75); color: #fde68a; }
+    .cam-btn.active { background: rgba(56,189,248,0.25); border-color: rgba(56,189,248,0.75); color: #bae6fd; }
+    #controls-body { transition: max-height 0.25s ease, opacity 0.2s ease; overflow-y: auto; }
+    #controls-body.collapsed { max-height: 0 !important; opacity: 0; pointer-events: none; }
+  </style>
+</head>
+<body class="text-slate-100">
+  <div id="canvas-container" aria-label="Alpine Snow Village interactive 3D world"></div>
+
+  <header class="fixed top-3 left-3 sm:top-4 sm:left-4 z-20">
+    <div class="glass-panel rounded-2xl px-3.5 py-2.5 flex items-center gap-3">
+      <div class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300 shrink-0">
+        <i data-lucide="compass" class="w-4 h-4"></i>
+      </div>
+      <div>
+        <h1 class="text-sm font-semibold tracking-tight text-white leading-tight">Alpine Snow Village</h1>
+        <p id="scene-status" class="text-[11px] text-slate-300/90 leading-tight mt-0.5">Village &middot; Procedural 3D</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="fixed top-3 right-3 sm:top-4 sm:right-4 z-20 flex items-center gap-2">
+    <button id="btn-audio" type="button" class="glass-panel hover:bg-slate-800/80 transition rounded-xl px-3 py-2 text-xs font-medium flex items-center gap-1.5 text-slate-200">
+      <i id="icon-audio" data-lucide="volume-x" class="w-4 h-4 text-sky-300"></i>
+      <span id="label-audio" class="hidden sm:inline">Sound Off</span>
+    </button>
+    <button id="btn-orbit" type="button" class="glass-panel hover:bg-slate-800/80 transition rounded-xl px-3 py-2 text-xs font-medium flex items-center gap-1.5 text-slate-200">
+      <i data-lucide="orbit" class="w-4 h-4 text-emerald-300"></i>
+      <span id="label-orbit" class="hidden sm:inline">Orbit</span>
+    </button>
+    <button id="btn-toggle-panel" type="button" class="glass-panel hover:bg-slate-800/80 transition rounded-xl p-2 text-slate-200">
+      <i data-lucide="sliders-horizontal" class="w-4 h-4 text-amber-300"></i>
+    </button>
+  </div>
+
+  <nav aria-label="Camera presets" class="fixed bottom-3 left-3 sm:bottom-4 sm:left-4 z-20 flex flex-wrap gap-1.5">
+    <button type="button" data-cam="overview" class="cam-btn active glass-panel hover:bg-slate-800/80 transition rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">1. Overview</button>
+    <button type="button" data-cam="village" class="cam-btn glass-panel hover:bg-slate-800/80 transition rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">2. Village</button>
+    <button type="button" data-cam="pond" class="cam-btn glass-panel hover:bg-slate-800/80 transition rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">3. Pond</button>
+    <button type="button" data-cam="aerial" class="cam-btn glass-panel hover:bg-slate-800/80 transition rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">4. Aerial</button>
+  </nav>
+
+  <aside class="fixed top-16 right-3 sm:right-4 z-20 w-[264px] sm:w-[278px] glass-panel rounded-2xl p-3.5 text-xs">
+    <div id="controls-body" style="max-height: 680px;">
+      <div class="mb-3">
+        <div class="flex items-center justify-between mb-1">
+          <span class="font-medium text-slate-200">Time of Day</span>
+          <span id="time-readout" class="font-mono text-[11px] text-amber-300">17:00</span>
+        </div>
+        <input id="slider-time" type="range" min="0" max="24" step="0.05" value="18.2" class="w-full" />
+        <div class="grid grid-cols-4 gap-1 mt-1.5">
+          <button type="button" data-time="6.3" class="preset-btn border border-white/10 bg-white/5 hover:bg-white/10 rounded-lg py-1 text-[10px]">Dawn</button>
+          <button type="button" data-time="12.5" class="preset-btn border border-white/10 bg-white/5 hover:bg-white/10 rounded-lg py-1 text-[10px]">Noon</button>
+          <button type="button" data-time="17.5" class="preset-btn border border-white/10 bg-white/5 hover:bg-white/10 rounded-lg py-1 text-[10px]">Sunset</button>
+          <button type="button" data-time="22.5" class="preset-btn border border-white/10 bg-white/5 hover:bg-white/10 rounded-lg py-1 text-[10px]">Night</button>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <div class="flex items-center justify-between mb-1">
+          <span class="font-medium text-slate-200">Noise Displacement</span>
+          <div class="flex items-center gap-1.5">
+            <span id="disp-readout" class="font-mono text-[11px] text-emerald-300">100%</span>
+            <button id="btn-seed" type="button" class="border border-white/15 bg-white/5 hover:bg-white/15 rounded px-1.5 py-0.5 text-[10px]">Seed</button>
+          </div>
+        </div>
+        <input id="slider-disp" type="range" min="0.0" max="2.0" step="0.05" value="1.0" class="w-full" />
+      </div>
+
+      <div class="mb-3">
+        <div class="flex items-center justify-between mb-1">
+          <span class="font-medium text-slate-200">Volumetric Light</span>
+          <span id="vol-readout" class="font-mono text-[11px] text-yellow-200">100%</span>
+        </div>
+        <input id="slider-vol" type="range" min="0.0" max="2.0" step="0.05" value="1.0" class="w-full" />
+      </div>
+
+      <div class="mb-3">
+        <div class="flex items-center justify-between mb-1">
+          <span class="font-medium text-slate-200">Bloom &amp; Grading</span>
+          <span id="bloom-readout" class="font-mono text-[11px] text-pink-300">100%</span>
+        </div>
+        <input id="slider-bloom" type="range" min="0.0" max="2.0" step="0.05" value="1.0" class="w-full mb-1.5" />
+        <div class="grid grid-cols-4 gap-1">
+          <button type="button" data-grade="golden" class="grade-btn border border-white/10 bg-white/5 rounded-lg py-1 text-[10px]">Golden</button>
+          <button type="button" data-grade="vibrant" class="grade-btn border border-white/10 bg-white/5 rounded-lg py-1 text-[10px]">Vibrant</button>
+          <button type="button" data-grade="moody" class="grade-btn border border-white/10 bg-white/5 rounded-lg py-1 text-[10px]">Moody</button>
+          <button type="button" data-grade="natural" class="grade-btn border border-white/10 bg-white/5 rounded-lg py-1 text-[10px]">Natural</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1.5 mb-2">
+        <button id="btn-weather" type="button" class="border border-white/12 bg-white/5 hover:bg-white/10 rounded-xl px-2 py-1.5 text-[11px]">Snowfall</button>
+        <button id="btn-cycle" type="button" class="border border-white/12 bg-white/5 hover:bg-white/10 rounded-xl px-2 py-1.5 text-[11px]">Cycle: Off</button>
+      </div>
+      <p class="text-[10px] text-slate-400 text-center">Drag to orbit &middot; Scroll to zoom &middot; Keys 1–4, Space, M</p>
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      'use strict';
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+      window._extraTimeUniforms = [];
+
+      const state = {
+        timeOfDay: 18.2,
+        displacement: 1.0,
+        noiseOffsetX: 0,
+        noiseOffsetZ: 0,
+        volumetric: 1.0,
+        bloom: 1.0,
+        colorGrade: 'moody',
+        weatherOn: true,
+        dayCycle: false,
+        autoOrbit: false,
+        audioOn: false,
+        panelCollapsed: false
+      };
+
+      const CAM_DATA = {"overview": {"t": [0, 3.5, 0], "r": 30, "th": 0.52, "ph": 1.24}, "village": {"t": [2, 2.8, 3], "r": 14, "th": 0.85, "ph": 1.34}, "pond": {"t": [-4, 1.5, -2], "r": 15, "th": 0.25, "ph": 1.32}, "aerial": {"t": [0, 2.0, 0], "r": 42, "th": 0.65, "ph": 0.62}};
+      const CAMERA_PRESETS = {};
+      Object.keys(CAM_DATA).forEach(k => {
+        const c = CAM_DATA[k];
+        CAMERA_PRESETS[k] = { target: new THREE.Vector3(c.t[0], c.t[1], c.t[2]), radius: c.r, theta: c.th, phi: c.ph };
+      });
+      const firstCamKey = Object.keys(CAMERA_PRESETS)[0];
+
+      const container = document.getElementById('canvas-container');
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x8899aa, 0.011);
+      const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.3, 280);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.08;
+      container.appendChild(renderer.domElement);
+
+      // Deterministic PRNG & Noise
+      let rngSeed = 7133;
+      function rand() { rngSeed = (rngSeed * 16807) % 2147483647; return (rngSeed - 1) / 2147483646; }
+      function hash2(x, z) { const v = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return v - Math.floor(v); }
+      function noise2(x, z) {
+        const ix = Math.floor(x), iz = Math.floor(z), fx = x - ix, fz = z - iz;
+        const ux = fx * fx * (3 - 2 * fx), uz = fz * fz * (3 - 2 * fz);
+        return hash2(ix, iz) + (hash2(ix + 1, iz) - hash2(ix, iz)) * ux + (hash2(ix, iz + 1) - hash2(ix, iz)) * uz + (hash2(ix, iz) - hash2(ix + 1, iz) - hash2(ix, iz + 1) + hash2(ix + 1, iz + 1)) * ux * uz;
+      }
+      function fbm(x, z) { return noise2(x, z) * 0.55 + noise2(x * 2.1, z * 2.1) * 0.3 + noise2(x * 4.3, z * 4.3) * 0.15; }
+      function ridgedFbm(x, z) {
+        const o1 = 1 - Math.abs(noise2(x, z) * 2 - 1);
+        const o2 = 1 - Math.abs(noise2(x * 2.2 + 5.1, z * 2.2 - 3.4) * 2 - 1);
+        return o1 * o1 * 0.65 + o2 * o2 * 0.35;
+      }
+
+      // Procedural PBR Canvas Textures + PMREM IBL
+      function makeProceduralPBR(type, rx, ry) {
+        const size = 192;
+        const cA = document.createElement('canvas'); cA.width = cA.height = size;
+        const cB = document.createElement('canvas'); cB.width = cB.height = size;
+        const cR = document.createElement('canvas'); cR.width = cR.height = size;
+        const xA = cA.getContext('2d'), xB = cB.getContext('2d'), xR = cR.getContext('2d');
+        const iA = xA.createImageData(size, size), iB = xB.createImageData(size, size), iR = xR.createImageData(size, size);
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            const idx = (y * size + x) * 4, u = x / size, v = y / size;
+            let lum = 0.85, bmp = 0.5, rgh = 0.8;
+            if (type === 'wood' || type === 'bark') {
+              const g = Math.sin((u * 24 + noise2(u * 6, v * 12) * 2.1) * Math.PI) * 0.5 + 0.5;
+              lum = 0.65 + g * 0.3; bmp = g; rgh = 0.72 + (1 - g) * 0.22;
+            } else if (type === 'stone' || type === 'shingle') {
+              const ry2 = v * 6, row = Math.floor(ry2), rx2 = u * 4 + (row % 2) * 0.5;
+              const fx = rx2 - Math.floor(rx2), fy = ry2 - row;
+              const m = (fx < 0.06 || fy < 0.09) ? 0.4 : 1.0;
+              const n = noise2(u * 24, v * 24);
+              lum = (0.76 + n * 0.24) * m; bmp = (0.4 + n * 0.55) * m; rgh = m < 0.5 ? 0.95 : 0.75;
+            } else if (type === 'pine') {
+              const tier = (v * 7) % 1, nd = noise2(u * 48, v * 22);
+              lum = 0.45 + Math.pow(tier, 0.75) * 0.42 + (nd - 0.5) * 0.22; bmp = nd; rgh = 0.75;
+            } else {
+              const n = noise2(u * 18, v * 18) * 0.65 + noise2(u * 38, v * 38) * 0.35;
+              lum = 0.85 + (n - 0.5) * 0.2; bmp = n; rgh = 0.82;
+            }
+            const aB = Math.max(0, Math.min(255, Math.round(lum * 255)));
+            const bB = Math.max(0, Math.min(255, Math.round(bmp * 255)));
+            const rB = Math.max(0, Math.min(255, Math.round(rgh * 255)));
+            iA.data[idx] = iA.data[idx+1] = iA.data[idx+2] = aB; iA.data[idx+3] = 255;
+            iB.data[idx] = iB.data[idx+1] = iB.data[idx+2] = bB; iB.data[idx+3] = 255;
+            iR.data[idx] = iR.data[idx+1] = iR.data[idx+2] = rB; iR.data[idx+3] = 255;
+          }
+        }
+        xA.putImageData(iA, 0, 0); xB.putImageData(iB, 0, 0); xR.putImageData(iR, 0, 0);
+        const mk = (cv, srgb) => { const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); if (srgb) t.encoding = THREE.sRGBEncoding; return t; };
+        return { map: mk(cA, true), bumpMap: mk(cB, false), roughnessMap: mk(cR, false) };
+      }
+
+      const pbrMaps = {
+        wood: makeProceduralPBR('wood', 2, 2),
+        stone: makeProceduralPBR('stone', 2, 2),
+        shingle: makeProceduralPBR('shingle', 3, 2),
+        plaster: makeProceduralPBR('plaster', 2, 2),
+        bark: makeProceduralPBR('bark', 2, 3),
+        pine: makeProceduralPBR('pine', 3, 2),
+        terrain: makeProceduralPBR('terrain', 12, 12)
+      };
+
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const envC = document.createElement('canvas'); envC.width = 256; envC.height = 128;
+      const ectx = envC.getContext('2d');
+      const eg = ectx.createLinearGradient(0, 0, 0, 128);
+      eg.addColorStop(0, '#1e4a82'); eg.addColorStop(0.45, '#f4c28e'); eg.addColorStop(1, '#1e2c22');
+      ectx.fillStyle = eg; ectx.fillRect(0, 0, 256, 128);
+      const eqT = new THREE.CanvasTexture(envC); eqT.mapping = THREE.EquirectangularReflectionMapping; eqT.encoding = THREE.sRGBEncoding;
+      scene.environment = pmrem.fromEquirectangular(eqT).texture; eqT.dispose();
+
+      // Sky Dome Shader
+      const skyUniforms = {
+        uTopColor: { value: new THREE.Color(0x28568a) }, uMidColor: { value: new THREE.Color(0x7fb4d8) },
+        uHorizonColor: { value: new THREE.Color(0xf6c592) }, uSunDir: { value: new THREE.Vector3(0.6, 0.35, -0.7).normalize() },
+        uSunColor: { value: new THREE.Color(0xffe1a8) }, uStarAlpha: { value: 0.0 }, uTime: { value: 0.0 }
+      };
+      const skyMat = new THREE.ShaderMaterial({
+        uniforms: skyUniforms, side: THREE.BackSide, depthWrite: false,
+        vertexShader: `varying vec3 vWorldPos; void main() { vec4 wp = modelMatrix * vec4(position, 1.0); vWorldPos = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }`,
+        fragmentShader: `
+          uniform vec3 uTopColor, uMidColor, uHorizonColor, uSunDir, uSunColor;
+          uniform float uStarAlpha, uTime; varying vec3 vWorldPos;
+          float h31(vec3 p) { p = fract(p * vec3(443.897, 441.423, 437.195)); p += dot(p, p.yzx + 19.19); return fract((p.x + p.y) * p.z); }
+          void main() {
+            vec3 dir = normalize(vWorldPos); float h = clamp(dir.y, 0.0, 1.0);
+            vec3 col = mix(uHorizonColor, uMidColor, smoothstep(0.0, 0.32, h));
+            col = mix(col, uTopColor, smoothstep(0.25, 0.85, h));
+            float sd = max(dot(dir, normalize(uSunDir)), 0.0);
+            col += uSunColor * pow(sd, 12.0) * 0.42 + uSunColor * smoothstep(0.9965, 0.9992, sd) * 1.4;
+            if (uStarAlpha > 0.01 && dir.y > 0.04) {
+              float rnd = h31(floor(dir * 165.0));
+              if (rnd > 0.992) col += vec3(0.92, 0.96, 1.0) * uStarAlpha * (0.65 + 0.35 * sin(uTime * 2.6 + rnd * 90.0)) * smoothstep(0.04, 0.28, dir.y) * 1.25;
+            }
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      });
+      scene.add(new THREE.Mesh(new THREE.SphereGeometry(180, 32, 20), skyMat));
+
+      // Lighting + Shadow Mapping
+      const hemiLight = new THREE.HemisphereLight(0x9cc8ee, 0x3b4f35, 0.72);
+      scene.add(hemiLight);
+      const sunLight = new THREE.DirectionalLight(0xffe1b0, 1.45);
+      sunLight.castShadow = true;
+      sunLight.shadow.mapSize.set(2048, 2048);
+      sunLight.shadow.camera.near = 2; sunLight.shadow.camera.far = 110;
+      const sd = 32;
+      sunLight.shadow.camera.left = -sd; sunLight.shadow.camera.right = sd; sunLight.shadow.camera.top = sd; sunLight.shadow.camera.bottom = -sd;
+      sunLight.shadow.bias = -0.0005; sunLight.shadow.normalBias = 0.035; sunLight.shadow.radius = 2.4;
+      scene.add(sunLight);
+
+      // Volumetric God-Ray Shafts
+      const volRayUniforms = { uTime: { value: 0 }, uColor: { value: new THREE.Color(0xffd28a) }, uIntensity: { value: 0.16 } };
+      const volRayMat = new THREE.ShaderMaterial({
+        uniforms: volRayUniforms, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+        vertexShader: `varying vec2 vUv; varying vec3 vWN, vWP; void main() { vUv = uv; vec4 wp = modelMatrix * vec4(position, 1.0); vWP = wp.xyz; vWN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * wp; }`,
+        fragmentShader: `
+          uniform float uTime, uIntensity; uniform vec3 uColor; varying vec2 vUv; varying vec3 vWN, vWP;
+          void main() {
+            float edge = pow(abs(dot(normalize(vWN), normalize(cameraPosition - vWP))), 1.75);
+            float along = smoothstep(0.0, 0.28, vUv.y) * smoothstep(1.0, 0.14, vUv.y);
+            float bands = 0.72 + 0.28 * sin(vUv.x * 18.8 + uTime * 0.45) * cos(vUv.y * 9.0 - uTime * 0.65);
+            gl_FragColor = vec4(uColor, clamp(edge * along * bands * uIntensity, 0.0, 0.6));
+          }
+        `
+      });
+      const godRayGroup = new THREE.Group(); scene.add(godRayGroup);
+      const godRayMeshes = [];
+      for (const [rx, ry, rz] of [[-7,9,-5],[-2,9,-2],[4,9,1],[8,10,-4],[-4,8,4]]) {
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 4.4, 24, 14, 1, true), volRayMat);
+        m.position.set(rx, ry, rz); godRayGroup.add(m); godRayMeshes.push(m);
+      }
+
+      // Terrain with Noise Displacement
+      function getTerrainHeight(x, z) {
+        
+          const disp = state.displacement;
+          const nx = x + state.noiseOffsetX, nz = z + state.noiseOffsetZ;
+          const valley = Math.pow(Math.hypot(x * 0.055, (z + 2) * 0.055), 1.8) * 10.5;
+          const peaks = ridgedFbm(nx * 0.08, nz * 0.08) * (7.5 + 5.5 * disp) * THREE.MathUtils.smoothstep(Math.hypot(x, z), 9, 24);
+          const pond = -1.6 * Math.exp(-((x + 5.5) ** 2 + (z + 2.5) ** 2) / 22.0);
+          const flat = Math.exp(-((x - 4) ** 2 + (z - 2) ** 2) / 60.0);
+          let h = 1.4 + valley + peaks + (fbm(nx * 0.1, nz * 0.1) - 0.5) * 1.4 * disp + pond;
+          return THREE.MathUtils.lerp(h, 1.6, flat * 0.85);
+        
+      }
+      const terrainGeo = new THREE.PlaneGeometry(86, 86, 112, 112);
+      terrainGeo.rotateX(-Math.PI / 2);
+      const tPos = terrainGeo.attributes.position;
+      const tColors = new Float32Array(tPos.count * 3);
+      const tColorAttr = new THREE.BufferAttribute(tColors, 3);
+      terrainGeo.setAttribute('color', tColorAttr);
+      const tmpColor = new THREE.Color();
+
+      function rebuildTerrainGeometry() {
+        for (let i = 0; i < tPos.count; i++) tPos.setY(i, getTerrainHeight(tPos.getX(i), tPos.getZ(i)));
+        tPos.needsUpdate = true;
+        terrainGeo.computeVertexNormals();
+        const normAttr = terrainGeo.attributes.normal;
+        for (let i = 0; i < tPos.count; i++) {
+          const x = tPos.getX(i), y = tPos.getY(i), z = tPos.getZ(i), ny = normAttr.getY(i);
+          const n = fbm(x * 0.22 + 9, z * 0.22 - 5);
+          
+          if (ny < 0.66) tmpColor.setHex(0x4c5664).lerp(new THREE.Color(0xdbeafe), 0.25);
+          else tmpColor.setHex(0xeef6ff).lerp(new THREE.Color(0xcbdcf0), n * 0.45);
+        
+          tColors[i * 3] = tmpColor.r; tColors[i * 3 + 1] = tmpColor.g; tColors[i * 3 + 2] = tmpColor.b;
+        }
+        tColorAttr.needsUpdate = true;
+      }
+      rebuildTerrainGeometry();
+      const terrainMesh = new THREE.Mesh(terrainGeo, new THREE.MeshStandardMaterial({
+        vertexColors: true, bumpMap: pbrMaps.terrain.bumpMap, bumpScale: 0.14, roughnessMap: pbrMaps.terrain.roughnessMap, roughness: 0.88, metalness: 0.04
+      }));
+      terrainMesh.receiveShadow = true; terrainMesh.castShadow = true;
+      scene.add(terrainMesh);
+
+      // Custom GLSL Water Shader (Gerstner Waves + Voronoi Caustics + Schlick Fresnel)
+      const WATER_PRESETS = {
+        tropical: { deep: 0x094b5c, shallow: 0x22b8b0, sss: 0x3ef2d6 },
+        alpine:   { deep: 0x0b325c, shallow: 0x3b92c9, sss: 0x7dd3fc },
+        emerald:  { deep: 0x08382c, shallow: 0x1d8a68, sss: 0x4ade80 }
+      };
+      const wpInit = WATER_PRESETS['alpine'] || WATER_PRESETS.tropical;
+      const waterUniforms = {
+        uTime: { value: 0 }, uDisp: { value: 1.0 }, uSunDir: { value: new THREE.Vector3(0.6, 0.5, 0.4).normalize() },
+        uSunColor: { value: new THREE.Color(0xffe4b5) }, uSkyReflect: { value: new THREE.Color(0x7fb4d8) },
+        uDeepColor: { value: new THREE.Color(wpInit.deep) }, uShallowCol: { value: new THREE.Color(wpInit.shallow) }, uSssColor: { value: new THREE.Color(wpInit.sss) }
+      };
+      const waterGeo = new THREE.PlaneGeometry(76, 76, 96, 96); waterGeo.rotateX(-Math.PI / 2);
+      const waterMat = new THREE.ShaderMaterial({
+        uniforms: waterUniforms, transparent: true,
+        vertexShader: `
+          uniform float uTime, uDisp; varying vec3 vWP, vWN; varying float vDisp;
+          float wh(vec2 p, float t, float a) {
+            return (sin(dot(p, vec2(0.85, 0.52)) * 1.5 - t * 2.0) * 0.045 + sin(dot(p, vec2(-0.45, 0.89)) * 2.4 - t * 2.6) * 0.028) * a;
+          }
+          void main() {
+            vec3 pos = position; vec4 wp = modelMatrix * vec4(pos, 1.0);
+            float a = 0.45 + 0.55 * uDisp, hC = wh(wp.xz, uTime, a);
+            vWN = normalize(vec3(hC - wh(wp.xz + vec2(0.2, 0.0), uTime, a), 0.2, hC - wh(wp.xz + vec2(0.0, 0.2), uTime, a)));
+            pos.y += hC; vDisp = hC; wp = modelMatrix * vec4(pos, 1.0); vWP = wp.xyz;
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime; uniform vec3 uSunDir, uSunColor, uSkyReflect, uDeepColor, uShallowCol, uSssColor;
+          varying vec3 vWP, vWN; varying float vDisp;
+          vec2 h22(vec2 p) { p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p) * 43758.5453); }
+          float vor(vec2 uv, float t) {
+            vec2 g = floor(uv), f = fract(uv); float md = 1.0;
+            for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+              vec2 l = vec2(float(x), float(y)); md = min(md, length(l + 0.5 + 0.42 * sin(t + 6.2831 * h22(g + l)) - f));
+            }
+            return pow(clamp(md, 0.0, 1.0), 2.3);
+          }
+          void main() {
+            float c = smoothstep(0.18, 0.72, (vor(vWP.xz * 0.75, uTime * 1.3) + vor(vWP.xz * 1.3 + 2.0, uTime * 1.8)) * 0.65);
+            vec3 V = normalize(cameraPosition - vWP), L = normalize(uSunDir), N = normalize(vWN);
+            float fresnel = 0.04 + 0.96 * pow(1.0 - max(dot(N, V), 0.0), 4.0);
+            vec3 col = mix(mix(uDeepColor, uShallowCol, 0.45 + c * 0.4) + uSssColor * c * 0.35, uSkyReflect, fresnel * 0.6);
+            col += uSunColor * pow(max(dot(N, normalize(L + V)), 0.0), 160.0) * 1.3;
+            gl_FragColor = vec4(col, clamp(0.82 + fresnel * 0.14, 0.0, 0.95));
+          }
+        `
+      });
+      const waterMesh = new THREE.Mesh(waterGeo, waterMat);
+      waterMesh.position.y = 0.42;
+      scene.add(waterMesh);
+
+      // Shared PBR Materials & Helpers for Procedural World Builders
+      const matStone = new THREE.MeshStandardMaterial({ color: 0x808280, map: pbrMaps.stone.map, bumpMap: pbrMaps.stone.bumpMap, bumpScale: 0.1, roughnessMap: pbrMaps.stone.roughnessMap, roughness: 0.88 });
+      const matTimber = new THREE.MeshStandardMaterial({ color: 0x6b4528, map: pbrMaps.wood.map, bumpMap: pbrMaps.wood.bumpMap, bumpScale: 0.08, roughnessMap: pbrMaps.wood.roughnessMap, roughness: 0.78 });
+      const matDarkWood = new THREE.MeshStandardMaterial({ color: 0x3e2615, map: pbrMaps.wood.map, bumpMap: pbrMaps.wood.bumpMap, bumpScale: 0.08, roughness: 0.82 });
+      const matBrass = new THREE.MeshStandardMaterial({ color: 0xe6be5c, roughness: 0.22, metalness: 0.92, envMapIntensity: 1.4 });
+      const matWindowGlow = new THREE.MeshPhysicalMaterial({ color: 0xfff3cc, emissive: 0xffa838, emissiveIntensity: 1.5, roughness: 0.1, clearcoat: 1.0, envMapIntensity: 1.3 });
+      const foliageWindUniform = { value: 0.0 };
+
+      function attachWindSway(mat, strength, speed) {
+        mat.onBeforeCompile = (shader) => {
+          shader.uniforms.uWindTime = foliageWindUniform;
+          shader.vertexShader = 'uniform float uWindTime;\n' + shader.vertexShader;
+          shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+            vec4 iw = vec4(0.0, 0.0, 0.0, 1.0); #ifdef USE_INSTANCING
+            iw = instanceMatrix * iw; #endif
+            float sm = clamp(position.y, 0.0, 1.5);
+            transformed.x += sin(uWindTime * ${speed.toFixed(2)} + iw.x * 0.45 + iw.z * 0.35) * ${strength.toFixed(3)} * sm * sm;`);
+        };
+      }
+
+      const foliageMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: pbrMaps.pine.map, bumpMap: pbrMaps.pine.bumpMap, bumpScale: 0.12, roughnessMap: pbrMaps.pine.roughnessMap, roughness: 0.84 });
+      attachWindSway(foliageMat, 0.025, 1.15);
+
+      function makeSculptedPineCone(r, h) {
+        const g = new THREE.ConeGeometry(r, h, 10, 3);
+        const pa = g.attributes.position;
+        for (let i = 0; i < pa.count; i++) {
+          const vx = pa.getX(i), vy = pa.getY(i), vz = pa.getZ(i);
+          if (Math.hypot(vx, vz) > 0.05) {
+            const sc = 1.0 + Math.sin(Math.atan2(vz, vx) * 5.0 + vy * 1.8) * 0.09;
+            pa.setXYZ(i, vx * sc, vy, vz * sc);
+          }
+        }
+        g.computeVertexNormals();
+        return g;
+      }
+
+      function addBox(parent, w, h, d, mat, x, y, z, rx, ry, rz) {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+        m.position.set(x, y, z);
+        if (rx) m.rotation.x = rx; if (ry) m.rotation.y = ry; if (rz) m.rotation.z = rz;
+        m.castShadow = true; m.receiveShadow = true;
+        parent.add(m); return m;
+      }
+
+      const dummy = new THREE.Object3D();
+      const dynamicGrounders = [];
+
+      function buildInstancedTrees(opts) {
+        const pts = [];
+        for (let i = 0; i < opts.count * 3 && pts.length < opts.count; i++) {
+          const x = (rand() - 0.5) * 62, z = (rand() - 0.5) * 62, y = getTerrainHeight(x, z);
+          if (y < opts.minH) continue;
+          let blocked = false;
+          for (const a of (opts.avoid || [])) if (Math.hypot(x - a[0], z - a[1]) < a[2]) { blocked = true; break; }
+          if (blocked) continue;
+          pts.push({ x, y, z, s: 0.78 + rand() * 0.75, r: rand() * Math.PI * 2 });
+        }
+        const n = pts.length; if (!n) return;
+        const trM = new THREE.MeshStandardMaterial({ color: 0x5c3c24, map: pbrMaps.bark.map, bumpMap: pbrMaps.bark.bumpMap, bumpScale: 0.1, roughness: 0.92 });
+        const trI = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.16, 0.28, 2.0, 8), trM, n);
+        const cGeo = opts.canopyStyle === 'round' ? new THREE.DodecahedronGeometry(1.55, 1) : makeSculptedPineCone(1.55, 3.2);
+        const cI = new THREE.InstancedMesh(cGeo, foliageMat, n);
+        const cI2 = new THREE.InstancedMesh(opts.canopyStyle === 'round' ? new THREE.DodecahedronGeometry(1.1, 1) : makeSculptedPineCone(1.1, 2.4), foliageMat, n);
+        [trI, cI, cI2].forEach(m => { m.castShadow = true; m.receiveShadow = true; scene.add(m); });
+        const tc = new THREE.Color();
+        const place = () => {
+          for (let i = 0; i < n; i++) {
+            const p = pts[i]; p.y = getTerrainHeight(p.x, p.z);
+            dummy.rotation.set(0, p.r, 0); dummy.scale.setScalar(p.s);
+            dummy.position.set(p.x, p.y + 0.9 * p.s, p.z); dummy.updateMatrix(); trI.setMatrixAt(i, dummy.matrix);
+            dummy.position.set(p.x, p.y + 2.7 * p.s, p.z); dummy.updateMatrix(); cI.setMatrixAt(i, dummy.matrix);
+            dummy.position.set(p.x, p.y + 4.1 * p.s, p.z); dummy.updateMatrix(); cI2.setMatrixAt(i, dummy.matrix);
+          }
+          trI.instanceMatrix.needsUpdate = cI.instanceMatrix.needsUpdate = cI2.instanceMatrix.needsUpdate = true;
+        };
+        for (let i = 0; i < n; i++) {
+          tc.setHSL(opts.foliageHue + (rand() - 0.5) * 0.05, opts.foliageSat, opts.foliageLit + rand() * 0.1);
+          cI.setColorAt(i, tc);
+          if (opts.snowCap) tc.setHex(0xeaf4ff);
+          cI2.setColorAt(i, tc);
+        }
+        place();
+        dynamicGrounders.push(place);
+      }
+
+      function buildInstancedGrass(maxCount, avoid) {
+        const pts = [];
+        for (let i = 0; i < maxCount * 2 && pts.length < maxCount; i++) {
+          const x = (rand() - 0.5) * 46, z = (rand() - 0.5) * 46, y = getTerrainHeight(x, z);
+          if (y < 0.65) continue;
+          let blocked = false;
+          for (const a of (avoid || [])) if (Math.hypot(x - a[0], z - a[1]) < a[2]) { blocked = true; break; }
+          if (blocked) continue;
+          pts.push({ x, y, z, s: 0.7 + rand() * 0.8, r: rand() * Math.PI * 2 });
+        }
+        if (!pts.length) return;
+        const gGeo = new THREE.ConeGeometry(0.11, 0.65, 3); gGeo.translate(0, 0.32, 0);
+        const gMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 });
+        attachWindSway(gMat, 0.14, 2.2);
+        const gInst = new THREE.InstancedMesh(gGeo, gMat, pts.length);
+        const gc = new THREE.Color();
+        const place = () => {
+          for (let i = 0; i < pts.length; i++) {
+            const p = pts[i]; p.y = getTerrainHeight(p.x, p.z);
+            dummy.position.set(p.x, p.y - 0.04, p.z); dummy.rotation.set(0, p.r, 0); dummy.scale.setScalar(p.s); dummy.updateMatrix();
+            gInst.setMatrixAt(i, dummy.matrix);
+          }
+          gInst.instanceMatrix.needsUpdate = true;
+        };
+        for (let i = 0; i < pts.length; i++) { gc.setHSL(0.28 + (rand() - 0.5) * 0.05, 0.48, 0.30 + rand() * 0.12); gInst.setColorAt(i, gc); }
+        place(); scene.add(gInst); dynamicGrounders.push(place);
+      }
+
+      // Build Unique Procedural Hero World
+      const heroGroup = new THREE.Group();
+      scene.add(heroGroup);
+      
+          // Build 5 cozy snow-roofed Alpine chalets around the village square
+          const chaletCoords = [
+            { x: 4.5, z: 2.0, ry: -0.45, s: 1.05 },
+            { x: 10.2, z: -2.2, ry: -0.95, s: 0.92 },
+            { x: 0.5, z: -6.5, ry: 0.2, s: 0.96 },
+            { x: 8.8, z: 7.4, ry: -2.1, s: 0.88 },
+            { x: -1.8, z: 7.2, ry: 0.65, s: 0.84 }
+          ];
+          const matSnowRoof = new THREE.MeshStandardMaterial({ color: 0xf4f9ff, map: pbrMaps.plaster.map, bumpMap: pbrMaps.plaster.bumpMap, bumpScale: 0.08, roughness: 0.72 });
+          const matWall = new THREE.MeshStandardMaterial({ color: 0x6b4426, map: pbrMaps.wood.map, bumpMap: pbrMaps.wood.bumpMap, bumpScale: 0.09, roughness: 0.8 });
+          const matStoneB = new THREE.MeshStandardMaterial({ color: 0x7b818a, map: pbrMaps.stone.map, bumpMap: pbrMaps.stone.bumpMap, bumpScale: 0.1, roughness: 0.88 });
+          for (const c of chaletCoords) {
+            const g = new THREE.Group();
+            g.position.set(c.x, getTerrainHeight(c.x, c.z), c.z);
+            g.rotation.y = c.ry;
+            g.scale.setScalar(c.s);
+            heroGroup.add(g);
+            addBox(g, 4.4, 0.8, 3.6, matStoneB, 0, 0.35, 0);
+            addBox(g, 4.1, 2.4, 3.3, matWall, 0, 1.9, 0);
+            // Steep snow-covered chalet roof
+            addBox(g, 5.0, 0.28, 2.7, matSnowRoof, 0, 3.8, 0.95, 0.68, 0, 0);
+            addBox(g, 5.0, 0.28, 2.7, matSnowRoof, 0, 3.8, -0.95, -0.68, 0, 0);
+            addBox(g, 0.75, 4.4, 0.75, matStoneB, 1.5, 2.6, -0.6);
+            // Glowing warm windows
+            addBox(g, 0.85, 0.85, 0.08, matWindowGlow, -0.9, 1.95, 1.68);
+            addBox(g, 0.85, 0.85, 0.08, matWindowGlow,  0.9, 1.95, 1.68);
+            addBox(g, 0.75, 0.75, 0.08, matWindowGlow,  0.0, 3.35, 1.55);
+          }
+          // Glowing streetlamps along the village lane
+          const lampPts = [[1.5, 1.8], [5.8, 5.2], [-1.5, 3.5], [7.2, -0.5]];
+          for (const [lx, lz] of lampPts) {
+            const ly = getTerrainHeight(lx, lz);
+            addBox(heroGroup, 0.14, 3.2, 0.14, matDarkWood, lx, ly + 1.6, lz);
+            addBox(heroGroup, 0.38, 0.42, 0.38, matWindowGlow, lx, ly + 3.25, lz);
+          }
+          // Snow-frosted pine forest (InstancedMesh)
+          buildInstancedTrees({ count: 78, minH: 1.0, avoid: [[4.5,2,9], [-5.5,-2.5,5.8]], foliageHue: 0.46, foliageSat: 0.26, foliageLit: 0.34, snowCap: true });
+        
+
+      // Weather / Atmospheric Particle System (Snow, Petals, Rain, Embers, Plankton, Dust)
+      const W_COUNT = 520;
+      const wPos = new Float32Array(W_COUNT * 3);
+      for (let i = 0; i < W_COUNT; i++) { wPos[i*3] = (rand()-0.5)*50; wPos[i*3+1] = rand()*24 + 0.5; wPos[i*3+2] = (rand()-0.5)*50; }
+      const wGeo = new THREE.BufferGeometry(); wGeo.setAttribute('position', new THREE.BufferAttribute(wPos, 3));
+      const wColMap = { snow: 0xf4f9ff, petals: 0xffb7d5, rain: 0xbde0fe, embers: 0xff7b29, plankton: 0x00f5d4, dust: 0xf5c98e };
+      const weatherType = 'snow';
+      const wMat = new THREE.PointsMaterial({ color: wColMap[weatherType] || 0xffffff, size: weatherType === 'rain' ? 0.2 : 0.34, transparent: true, opacity: 0.78, depthWrite: false, blending: (weatherType === 'embers' || weatherType === 'plankton') ? THREE.AdditiveBlending : THREE.NormalBlending });
+      const weatherPoints = new THREE.Points(wGeo, wMat);
+      weatherPoints.visible = state.weatherOn;
+      scene.add(weatherPoints);
+
+      // Day/Night Atmosphere
+      const SKY_KEYS = [
+        { h: 0.0, top: 0x050b18, mid: 0x0e1d36, hor: 0x182b44, sun: 0x8bb6e8, fog: 0x101c2d, sunI: 0.32, hemiI: 0.28 },
+        { h: 6.0, top: 0x172b4d, mid: 0x4b537a, hor: 0xd98a6c, sun: 0xffa870, fog: 0x6f5a60, sunI: 0.7, hemiI: 0.45 },
+        { h: 12.5, top: 0x1c65b8, mid: 0x6cb8eb, hor: 0xd6ecfa, sun: 0xfff8e6, fog: 0xbcd6e6, sunI: 1.65, hemiI: 0.85 },
+        { h: 17.5, top: 0x22467a, mid: 0x85789c, hor: 0xf59d5e, sun: 0xffb366, fog: 0xc4957a, sunI: 1.32, hemiI: 0.62 },
+        { h: 19.6, top: 0x0c172e, mid: 0x243359, hor: 0x7a4d5c, sun: 0xd98a6c, fog: 0x2b263a, sunI: 0.45, hemiI: 0.35 },
+        { h: 24.0, top: 0x050b18, mid: 0x0e1d36, hor: 0x182b44, sun: 0x8bb6e8, fog: 0x101c2d, sunI: 0.32, hemiI: 0.28 }
+      ];
+      const sunVec = new THREE.Vector3(), rayUp = new THREE.Vector3(0, 1, 0), rayDir = new THREE.Vector3(), rayQ = new THREE.Quaternion();
+      const cA = new THREE.Color(), cB = new THREE.Color();
+
+      function updateAtmosphere() {
+        const h = ((state.timeOfDay % 24) + 24) % 24;
+        let k0 = SKY_KEYS[0], k1 = SKY_KEYS[1];
+        for (let i = 0; i < SKY_KEYS.length - 1; i++) if (h >= SKY_KEYS[i].h && h <= SKY_KEYS[i+1].h) { k0 = SKY_KEYS[i]; k1 = SKY_KEYS[i+1]; break; }
+        const f = THREE.MathUtils.clamp((h - k0.h) / Math.max(0.001, k1.h - k0.h), 0, 1);
+        const lerpC = (target, a, b) => target.copy(cA.setHex(a)).lerp(cB.setHex(b), f);
+        lerpC(skyUniforms.uTopColor.value, k0.top, k1.top);
+        lerpC(skyUniforms.uMidColor.value, k0.mid, k1.mid);
+        lerpC(skyUniforms.uHorizonColor.value, k0.hor, k1.hor);
+        lerpC(skyUniforms.uSunColor.value, k0.sun, k1.sun);
+        lerpC(scene.fog.color, k0.fog, k1.fog);
+
+        const isNight = h < 5.7 || h > 19.3;
+        const ang = isNight ? ((h >= 19.3 ? h - 19.3 : h + 4.7) / 10.4) * Math.PI : ((h - 5.7) / 13.6) * Math.PI;
+        sunVec.set(Math.cos(ang) * 32, Math.max(4, Math.sin(ang) * 30), isNight ? -18 : 16);
+        sunLight.position.copy(sunVec);
+        sunLight.color.copy(skyUniforms.uSunColor.value);
+        sunLight.intensity = THREE.MathUtils.lerp(k0.sunI, k1.sunI, f);
+        hemiLight.intensity = THREE.MathUtils.lerp(k0.hemiI, k1.hemiI, f);
+        skyUniforms.uSunDir.value.copy(sunVec).normalize();
+        waterUniforms.uSunDir.value.copy(sunVec).normalize();
+        waterUniforms.uSunColor.value.copy(skyUniforms.uSunColor.value);
+        waterUniforms.uSkyReflect.value.copy(skyUniforms.uMidColor.value).lerp(skyUniforms.uHorizonColor.value, 0.45);
+        skyUniforms.uStarAlpha.value = isNight ? 1.0 : 0.0;
+
+        rayDir.copy(sunVec).normalize(); rayQ.setFromUnitVectors(rayUp, rayDir);
+        godRayMeshes.forEach(m => m.quaternion.copy(rayQ));
+        volRayUniforms.uColor.value.copy(skyUniforms.uSunColor.value);
+        volRayUniforms.uIntensity.value = (isNight ? 0.09 : 0.17) * state.volumetric;
+        godRayGroup.visible = state.volumetric > 0.01;
+        matWindowGlow.emissiveIntensity = isNight ? 2.2 : 1.1;
+      }
+
+      // Multi-Pass Selective Bloom + Color Grading
+      const rtOpts = { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat };
+      const rtW = Math.max(1, Math.floor(window.innerWidth * renderer.getPixelRatio()));
+      const rtH = Math.max(1, Math.floor(window.innerHeight * renderer.getPixelRatio()));
+      const sceneRT = new THREE.WebGLRenderTarget(rtW, rtH, rtOpts);
+      const bloomA = new THREE.WebGLRenderTarget(Math.max(1, rtW >> 2), Math.max(1, rtH >> 2), rtOpts);
+      const bloomB = new THREE.WebGLRenderTarget(Math.max(1, rtW >> 2), Math.max(1, rtH >> 2), rtOpts);
+      const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+      const qGeo = new THREE.PlaneGeometry(2, 2);
+
+      const brightU = { tDiffuse: { value: sceneRT.texture }, uTh: { value: 0.66 } };
+      const brightScene = new THREE.Scene();
+      brightScene.add(new THREE.Mesh(qGeo, new THREE.ShaderMaterial({
+        uniforms: brightU, depthTest: false, depthWrite: false,
+        vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+        fragmentShader: `uniform sampler2D tDiffuse; uniform float uTh; varying vec2 vUv; void main() { vec3 c = texture2D(tDiffuse, vUv).rgb; gl_FragColor = vec4(c * smoothstep(uTh, uTh + 0.3, dot(c, vec3(0.2126, 0.7152, 0.0722))), 1.0); }`
+      })));
+
+      const blurU = { tDiffuse: { value: bloomA.texture }, uTexel: { value: new THREE.Vector2(1 / Math.max(1, rtW >> 2), 1 / Math.max(1, rtH >> 2)) }, uDir: { value: new THREE.Vector2(1, 0) } };
+      const blurScene = new THREE.Scene();
+      blurScene.add(new THREE.Mesh(qGeo, new THREE.ShaderMaterial({
+        uniforms: blurU, depthTest: false, depthWrite: false,
+        vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+        fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 uTexel, uDir; varying vec2 vUv; void main() { vec2 s = uTexel * uDir * 1.65; vec3 sum = texture2D(tDiffuse, vUv).rgb * 0.227; sum += (texture2D(tDiffuse, vUv + s).rgb + texture2D(tDiffuse, vUv - s).rgb) * 0.195; sum += (texture2D(tDiffuse, vUv + s*2.0).rgb + texture2D(tDiffuse, vUv - s*2.0).rgb) * 0.122; sum += (texture2D(tDiffuse, vUv + s*3.0).rgb + texture2D(tDiffuse, vUv - s*3.0).rgb) * 0.054; gl_FragColor = vec4(sum, 1.0); }`
+      })));
+
+      const GRADES = {
+        golden:  { lift: [0.95, 0.99, 1.04], gain: [1.07, 1.02, 0.94], sat: 1.12, con: 1.05, vig: 0.24 },
+        vibrant: { lift: [0.98, 1.01, 1.02], gain: [1.04, 1.05, 1.02], sat: 1.28, con: 1.08, vig: 0.18 },
+        moody:   { lift: [0.90, 0.96, 1.06], gain: [0.96, 1.00, 1.08], sat: 0.88, con: 1.14, vig: 0.36 },
+        natural: { lift: [1.00, 1.00, 1.00], gain: [1.00, 1.00, 1.00], sat: 1.00, con: 1.00, vig: 0.12 }
+      };
+      const compU = {
+        tScene: { value: sceneRT.texture }, tBloom: { value: bloomA.texture }, uBloom: { value: 0.42 },
+        uLift: { value: new THREE.Vector3(1, 1, 1) }, uGain: { value: new THREE.Vector3(1, 1, 1) }, uSat: { value: 1.1 }, uCon: { value: 1.05 }, uVig: { value: 0.24 }
+      };
+      const compScene = new THREE.Scene();
+      compScene.add(new THREE.Mesh(qGeo, new THREE.ShaderMaterial({
+        uniforms: compU, depthTest: false, depthWrite: false,
+        vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+        fragmentShader: `
+          uniform sampler2D tScene, tBloom; uniform float uBloom, uSat, uCon, uVig; uniform vec3 uLift, uGain; varying vec2 vUv;
+          void main() {
+            vec3 c = texture2D(tScene, vUv).rgb + texture2D(tBloom, vUv).rgb * uBloom;
+            float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+            c = c * mix(uLift, uGain, smoothstep(0.15, 0.85, l));
+            c = (c - 0.5) * uCon + 0.5;
+            c = mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, uSat);
+            vec2 d = vUv - 0.5; c *= clamp(1.0 - dot(d, d) * uVig * 2.2, 0.55, 1.0);
+            gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
+          }
+        `
+      })));
+
+      function applyGrade(name) {
+        const g = GRADES[name] || GRADES.golden; state.colorGrade = name;
+        compU.uLift.value.set(g.lift[0], g.lift[1], g.lift[2]); compU.uGain.value.set(g.gain[0], g.gain[1], g.gain[2]);
+        compU.uSat.value = g.sat; compU.uCon.value = g.con; compU.uVig.value = g.vig;
+        document.querySelectorAll('.grade-btn').forEach(b => {
+          const a = b.getAttribute('data-grade') === name;
+          b.classList.toggle('border-pink-400/60', a); b.classList.toggle('bg-pink-500/25', a); b.classList.toggle('text-pink-200', a);
+        });
+      }
+      applyGrade(state.colorGrade);
+
+      // Orbit Camera & Controls
+      const camCtrl = {
+        target: CAMERA_PRESETS[firstCamKey].target.clone(), desiredTarget: CAMERA_PRESETS[firstCamKey].target.clone(),
+        radius: CAMERA_PRESETS[firstCamKey].radius, desiredRadius: CAMERA_PRESETS[firstCamKey].radius,
+        theta: CAMERA_PRESETS[firstCamKey].theta, desiredTheta: CAMERA_PRESETS[firstCamKey].theta,
+        phi: CAMERA_PRESETS[firstCamKey].phi, desiredPhi: CAMERA_PRESETS[firstCamKey].phi,
+        drag: false, lx: 0, ly: 0
+      };
+      const domEl = renderer.domElement;
+      domEl.addEventListener('pointerdown', e => { camCtrl.drag = true; camCtrl.lx = e.clientX; camCtrl.ly = e.clientY; domEl.setPointerCapture(e.pointerId); });
+      domEl.addEventListener('pointermove', e => {
+        if (!camCtrl.drag) return;
+        camCtrl.desiredTheta -= (e.clientX - camCtrl.lx) * 0.006;
+        camCtrl.desiredPhi = THREE.MathUtils.clamp(camCtrl.desiredPhi - (e.clientY - camCtrl.ly) * 0.005, 0.34, 1.48);
+        camCtrl.lx = e.clientX; camCtrl.ly = e.clientY;
+      });
+      const stopD = e => { camCtrl.drag = false; if (e && domEl.hasPointerCapture(e.pointerId)) domEl.releasePointerCapture(e.pointerId); };
+      domEl.addEventListener('pointerup', stopD); domEl.addEventListener('pointercancel', stopD);
+      domEl.addEventListener('wheel', e => { e.preventDefault(); camCtrl.desiredRadius = THREE.MathUtils.clamp(camCtrl.desiredRadius + e.deltaY * 0.022, 10, 60); }, { passive: false });
+
+      // Procedural Web Audio Ambient Soundscape
+      let audioCtx = null, masterGain = null;
+      function toggleAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+          audioCtx = new AC(); masterGain = audioCtx.createGain(); masterGain.gain.value = 0.0001; masterGain.connect(audioCtx.destination);
+          const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 3, audioCtx.sampleRate), d = buf.getChannelData(0);
+          let last = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; last = (last + 0.04 * w) / 1.04; d[i] = last * 2.5 + w * 0.1; }
+          const src = audioCtx.createBufferSource(); src.buffer = buf; src.loop = true;
+          const flt = audioCtx.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = 620;
+          src.connect(flt); flt.connect(masterGain); src.start();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        state.audioOn = !state.audioOn;
+        masterGain.gain.setTargetAtTime(state.audioOn ? 0.48 : 0.0001, audioCtx.currentTime, 0.25);
+        document.getElementById('label-audio').textContent = state.audioOn ? 'Sound On' : 'Sound Off';
+      }
+
+      // UI Bindings
+      const fmtT = h => `${String(Math.floor(((h%24)+24)%24)).padStart(2,'0')}:${String(Math.floor((h-Math.floor(h))*60)).padStart(2,'0')}`;
+      const setT = v => { state.timeOfDay = v; document.getElementById('slider-time').value = v.toFixed(2); document.getElementById('time-readout').textContent = fmtT(v); updateAtmosphere(); };
+      document.getElementById('time-readout').textContent = fmtT(state.timeOfDay);
+      document.getElementById('slider-time').addEventListener('input', e => { state.dayCycle = false; setT(parseFloat(e.target.value)); });
+      document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => { state.dayCycle = false; setT(parseFloat(b.getAttribute('data-time'))); }));
+      document.getElementById('slider-disp').addEventListener('input', e => {
+        state.displacement = parseFloat(e.target.value); document.getElementById('disp-readout').textContent = `${Math.round(state.displacement*100)}%`;
+        waterUniforms.uDisp.value = state.displacement; rebuildTerrainGeometry(); dynamicGrounders.forEach(fn => fn());
+      });
+      document.getElementById('btn-seed').addEventListener('click', () => {
+        state.noiseOffsetX = (Math.random() - 0.5) * 80; state.noiseOffsetZ = (Math.random() - 0.5) * 80;
+        rebuildTerrainGeometry(); dynamicGrounders.forEach(fn => fn());
+      });
+      document.getElementById('slider-vol').addEventListener('input', e => { state.volumetric = parseFloat(e.target.value); document.getElementById('vol-readout').textContent = `${Math.round(state.volumetric*100)}%`; updateAtmosphere(); });
+      document.getElementById('slider-bloom').addEventListener('input', e => { state.bloom = parseFloat(e.target.value); document.getElementById('bloom-readout').textContent = `${Math.round(state.bloom*100)}%`; compU.uBloom.value = 0.42 * state.bloom; });
+      document.querySelectorAll('.grade-btn').forEach(b => b.addEventListener('click', () => applyGrade(b.getAttribute('data-grade'))));
+      document.getElementById('btn-weather').addEventListener('click', () => { state.weatherOn = !state.weatherOn; weatherPoints.visible = state.weatherOn; });
+      document.getElementById('btn-cycle').addEventListener('click', () => { state.dayCycle = !state.dayCycle; document.getElementById('btn-cycle').textContent = state.dayCycle ? 'Cycle: On' : 'Cycle: Off'; });
+      document.getElementById('btn-audio').addEventListener('click', toggleAudio);
+      document.getElementById('btn-orbit').addEventListener('click', () => { state.autoOrbit = !state.autoOrbit; document.getElementById('label-orbit').textContent = state.autoOrbit ? 'Orbiting' : 'Orbit'; });
+      document.getElementById('btn-toggle-panel').addEventListener('click', () => { state.panelCollapsed = !state.panelCollapsed; document.getElementById('controls-body').classList.toggle('collapsed', state.panelCollapsed); });
+
+      const camKeys = Object.keys(CAMERA_PRESETS);
+      function selectCam(k) {
+        const p = CAMERA_PRESETS[k]; if (!p) return;
+        camCtrl.desiredTarget.copy(p.target); camCtrl.desiredRadius = p.radius; camCtrl.desiredTheta = p.theta; camCtrl.desiredPhi = p.phi;
+        document.querySelectorAll('.cam-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-cam') === k));
+      }
+      document.querySelectorAll('.cam-btn').forEach(b => b.addEventListener('click', () => selectCam(b.getAttribute('data-cam'))));
+      window.addEventListener('keydown', e => {
+        if (e.target && e.target.tagName === 'INPUT') return;
+        const idx = parseInt(e.key, 10) - 1;
+        if (idx >= 0 && idx < camKeys.length) selectCam(camKeys[idx]);
+        else if (e.code === 'Space') { e.preventDefault(); state.autoOrbit = !state.autoOrbit; }
+        else if (e.key.toLowerCase() === 'm') toggleAudio();
+      });
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        const nw = Math.max(1, Math.floor(window.innerWidth * renderer.getPixelRatio())), nh = Math.max(1, Math.floor(window.innerHeight * renderer.getPixelRatio()));
+        sceneRT.setSize(nw, nh); bloomA.setSize(Math.max(1, nw >> 2), Math.max(1, nh >> 2)); bloomB.setSize(Math.max(1, nw >> 2), Math.max(1, nh >> 2));
+        blurU.uTexel.value.set(1 / Math.max(1, nw >> 2), 1 / Math.max(1, nh >> 2));
+      });
+      if (window.innerWidth < 520) document.getElementById('controls-body').classList.add('collapsed');
+
+      updateAtmosphere();
+      let lastT = performance.now(), elapsed = 0;
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min((now - lastT) * 0.001, 0.05); lastT = now; elapsed += dt;
+        skyUniforms.uTime.value = elapsed; waterUniforms.uTime.value = elapsed;
+        volRayUniforms.uTime.value = elapsed; foliageWindUniform.value = elapsed;
+        for (const u of window._extraTimeUniforms) u.value = elapsed;
+        if (state.dayCycle) setT((state.timeOfDay + dt * 0.55) % 24);
+
+        if (state.weatherOn) {
+          const arr = wGeo.attributes.position.array;
+          const rise = weatherType === 'embers' || weatherType === 'plankton';
+          const spd = weatherType === 'rain' ? 22 : (rise ? 2.4 : 3.2);
+          for (let i = 0; i < W_COUNT; i++) {
+            arr[i*3 + 1] += (rise ? 1 : -1) * dt * spd;
+            arr[i*3] += Math.sin(elapsed + i) * dt * (weatherType === 'rain' ? 0.5 : 0.9);
+            if (!rise && arr[i*3 + 1] < 0.2) arr[i*3 + 1] = 22 + (i % 5);
+            if (rise && arr[i*3 + 1] > 18) arr[i*3 + 1] = 0.6 + (i % 3);
+          }
+          wGeo.attributes.position.needsUpdate = true;
+        }
+
+        if (state.autoOrbit && !camCtrl.drag) camCtrl.desiredTheta += dt * 0.16;
+        const damp = 1 - Math.exp(-dt * 6.5);
+        camCtrl.target.lerp(camCtrl.desiredTarget, damp);
+        camCtrl.radius += (camCtrl.desiredRadius - camCtrl.radius) * damp;
+        camCtrl.theta += (camCtrl.desiredTheta - camCtrl.theta) * damp;
+        camCtrl.phi += (camCtrl.desiredPhi - camCtrl.phi) * damp;
+        const sp = Math.sin(camCtrl.phi);
+        camera.position.set(camCtrl.target.x + camCtrl.radius * sp * Math.sin(camCtrl.theta), Math.max(1.2, camCtrl.target.y + camCtrl.radius * Math.cos(camCtrl.phi)), camCtrl.target.z + camCtrl.radius * sp * Math.cos(camCtrl.theta));
+        camera.lookAt(camCtrl.target);
+
+        renderer.setRenderTarget(sceneRT); renderer.render(scene, camera);
+        if (state.bloom > 0.01) {
+          brightU.tDiffuse.value = sceneRT.texture; renderer.setRenderTarget(bloomA); renderer.render(brightScene, postCam);
+          blurU.tDiffuse.value = bloomA.texture; blurU.uDir.value.set(1, 0); renderer.setRenderTarget(bloomB); renderer.render(blurScene, postCam);
+          blurU.tDiffuse.value = bloomB.texture; blurU.uDir.value.set(0, 1); renderer.setRenderTarget(bloomA); renderer.render(blurScene, postCam);
+        }
+        compU.tScene.value = sceneRT.texture; compU.tBloom.value = bloomA.texture;
+        renderer.setRenderTarget(null); renderer.render(compScene, postCam);
+      }
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
