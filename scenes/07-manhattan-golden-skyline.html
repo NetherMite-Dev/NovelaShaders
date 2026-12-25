@@ -445,31 +445,59 @@
           let blocked = false;
           for (const a of (opts.avoid || [])) if (Math.hypot(x - a[0], z - a[1]) < a[2]) { blocked = true; break; }
           if (blocked) continue;
-          pts.push({ x, y, z, s: 0.78 + rand() * 0.75, r: rand() * Math.PI * 2 });
+          pts.push({ x, y, z, s: 0.78 + rand() * 0.72, r: rand() * Math.PI * 2 });
         }
         const n = pts.length; if (!n) return;
-        const trM = new THREE.MeshStandardMaterial({ color: 0x5c3c24, map: pbrMaps.bark.map, bumpMap: pbrMaps.bark.bumpMap, bumpScale: 0.1, roughness: 0.92 });
-        const trI = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.16, 0.28, 2.0, 8), trM, n);
-        const cGeo = opts.canopyStyle === 'round' ? new THREE.DodecahedronGeometry(1.55, 1) : makeSculptedPineCone(1.55, 3.2);
-        const cI = new THREE.InstancedMesh(cGeo, foliageMat, n);
-        const cI2 = new THREE.InstancedMesh(opts.canopyStyle === 'round' ? new THREE.DodecahedronGeometry(1.1, 1) : makeSculptedPineCone(1.1, 2.4), foliageMat, n);
-        [trI, cI, cI2].forEach(m => { m.castShadow = true; m.receiveShadow = true; scene.add(m); });
+        const mkCluster = (rad) => {
+          const g = new THREE.IcosahedronGeometry(rad, 2);
+          const pa = g.attributes.position;
+          for (let k = 0; k < pa.count; k++) {
+            const vx = pa.getX(k), vy = pa.getY(k), vz = pa.getZ(k);
+            const d = 1.0 + 0.18 * Math.sin(vx * 3.1 + vy * 2.7) * Math.cos(vz * 3.3 - vy * 1.9);
+            pa.setXYZ(k, vx * d, vy * d * 0.84, vz * d);
+          }
+          g.computeVertexNormals(); return g;
+        };
+        const trM = new THREE.MeshStandardMaterial({ color: 0x4b3324, map: pbrMaps.bark.map, bumpMap: pbrMaps.bark.bumpMap, bumpScale: 0.16, roughness: 0.92 });
+        const trI = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.14, 0.30, 2.5, 8), trM, n);
+        const brGeo = new THREE.CylinderGeometry(0.055, 0.115, 1.85, 6); brGeo.translate(0, 0.92, 0);
+        const brI = new THREE.InstancedMesh(brGeo, trM, n * 4);
+        const clI1 = new THREE.InstancedMesh(mkCluster(1.22), foliageMat, n * 3);
+        const clI2 = new THREE.InstancedMesh(mkCluster(0.92), foliageMat, n * 3);
+        [trI, brI, clI1, clI2].forEach(m => { m.castShadow = true; m.receiveShadow = true; scene.add(m); });
         const tc = new THREE.Color();
+        const bAngs = [0.2, 1.8, 3.4, 4.9];
+        const o1 = [[0, 3.65, 0], [0.95, 3.05, 0.55], [-0.92, 3.10, -0.48]];
+        const o2 = [[-0.55, 3.25, 0.92], [0.68, 3.18, -0.88], [0.15, 4.18, -0.18]];
         const place = () => {
           for (let i = 0; i < n; i++) {
             const p = pts[i]; p.y = getTerrainHeight(p.x, p.z);
-            dummy.rotation.set(0, p.r, 0); dummy.scale.setScalar(p.s);
-            dummy.position.set(p.x, p.y + 0.9 * p.s, p.z); dummy.updateMatrix(); trI.setMatrixAt(i, dummy.matrix);
-            dummy.position.set(p.x, p.y + 2.7 * p.s, p.z); dummy.updateMatrix(); cI.setMatrixAt(i, dummy.matrix);
-            dummy.position.set(p.x, p.y + 4.1 * p.s, p.z); dummy.updateMatrix(); cI2.setMatrixAt(i, dummy.matrix);
+            dummy.rotation.order = 'XYZ'; dummy.rotation.set(0, p.r, 0); dummy.scale.setScalar(p.s);
+            dummy.position.set(p.x, p.y + 1.15 * p.s, p.z); dummy.updateMatrix(); trI.setMatrixAt(i, dummy.matrix);
+            for (let b = 0; b < 4; b++) {
+              dummy.position.set(p.x, p.y + (1.75 + (b % 2) * 0.28) * p.s, p.z);
+              dummy.rotation.order = 'YXZ'; dummy.rotation.set(0.56 + (b % 2) * 0.16, p.r + bAngs[b], 0);
+              dummy.scale.setScalar(p.s * (0.85 + (b % 2) * 0.15)); dummy.updateMatrix(); brI.setMatrixAt(i * 4 + b, dummy.matrix);
+            }
+            dummy.rotation.order = 'XYZ';
+            for (let c = 0; c < 3; c++) {
+              const rx1 = o1[c][0] * Math.cos(p.r) - o1[c][2] * Math.sin(p.r), rz1 = o1[c][0] * Math.sin(p.r) + o1[c][2] * Math.cos(p.r);
+              dummy.position.set(p.x + rx1 * p.s, p.y + o1[c][1] * p.s, p.z + rz1 * p.s); dummy.rotation.set(c * 0.5, p.r + c * 1.4, c * 0.3);
+              dummy.scale.setScalar(p.s * (1.02 - c * 0.08)); dummy.updateMatrix(); clI1.setMatrixAt(i * 3 + c, dummy.matrix);
+              const rx2 = o2[c][0] * Math.cos(p.r) - o2[c][2] * Math.sin(p.r), rz2 = o2[c][0] * Math.sin(p.r) + o2[c][2] * Math.cos(p.r);
+              dummy.position.set(p.x + rx2 * p.s, p.y + o2[c][1] * p.s, p.z + rz2 * p.s); dummy.rotation.set(c * 0.7, p.r + c * 2.1, -c * 0.25);
+              dummy.scale.setScalar(p.s * (0.96 + (c % 2) * 0.1)); dummy.updateMatrix(); clI2.setMatrixAt(i * 3 + c, dummy.matrix);
+            }
           }
-          trI.instanceMatrix.needsUpdate = cI.instanceMatrix.needsUpdate = cI2.instanceMatrix.needsUpdate = true;
+          trI.instanceMatrix.needsUpdate = brI.instanceMatrix.needsUpdate = clI1.instanceMatrix.needsUpdate = clI2.instanceMatrix.needsUpdate = true;
         };
         for (let i = 0; i < n; i++) {
-          tc.setHSL(opts.foliageHue + (rand() - 0.5) * 0.05, opts.foliageSat, opts.foliageLit + rand() * 0.1);
-          cI.setColorAt(i, tc);
-          if (opts.snowCap) tc.setHex(0xeaf4ff);
-          cI2.setColorAt(i, tc);
+          for (let c = 0; c < 3; c++) {
+            tc.setHSL(opts.foliageHue + (rand() - 0.5) * 0.04, opts.foliageSat, opts.foliageLit + (c === 0 ? 0.04 : -0.03) + rand() * 0.08);
+            clI1.setColorAt(i * 3 + c, tc);
+            tc.setHSL(opts.foliageHue + (rand() - 0.5) * 0.045, opts.foliageSat * 0.95, opts.foliageLit + 0.05 + rand() * 0.08);
+            clI2.setColorAt(i * 3 + c, tc);
+          }
         }
         place();
         dynamicGrounders.push(place);
@@ -544,6 +572,20 @@
             addBox(heroGroup, 0.65, 0.65, 3.2, matBridgeRed, px, 7.6, 6.5);
           }
         
+
+          // Suspension bridge catenary steel cables, vertical suspenders & golden waterfront park trees
+          const matCable = new THREE.MeshStandardMaterial({ color: 0xb8402e, metalness: 0.7, roughness: 0.35 });
+          for (const cz of [5.2, 7.8]) {
+            for (let i = 0; i < 16; i++) {
+              const t0 = i / 16 - 0.5, t1 = (i + 1) / 16 - 0.5;
+              const x0 = t0 * 19, x1 = t1 * 19;
+              const y0 = 5.4 + 6.2 * (4 * t0 * t0), y1 = 5.4 + 6.2 * (4 * t1 * t1);
+              const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy);
+              addBox(heroGroup, len + 0.08, 0.14, 0.14, matCable, (x0 + x1) * 0.5, (y0 + y1) * 0.5, cz, 0, 0, Math.atan2(dy, dx));
+              if (i > 0) { const sh = y0 - 4.45; addBox(heroGroup, 0.06, sh, 0.06, matCable, x0, 4.45 + sh * 0.5, cz); }
+            }
+          }
+          buildInstancedTrees({ count: 32, minH: 0.7, avoid: [[0,0,14]], foliageHue: 0.28, foliageSat: 0.45, foliageLit: 0.30, canopyStyle: 'round' });
 
       // Weather / Atmospheric Particle System (Snow, Petals, Rain, Embers, Plankton, Dust)
       const W_COUNT = 520;
