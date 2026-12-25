@@ -454,28 +454,41 @@
           pts.push({ x, y, z, s: 0.78 + rand() * 0.75, r: rand() * Math.PI * 2 });
         }
         const n = pts.length; if (!n) return;
-        const trM = new THREE.MeshStandardMaterial({ color: 0x5c3c24, map: pbrMaps.bark.map, bumpMap: pbrMaps.bark.bumpMap, bumpScale: 0.1, roughness: 0.92 });
-        const trI = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.16, 0.28, 2.0, 8), trM, n);
-        const cGeo = opts.canopyStyle === 'round' ? new THREE.DodecahedronGeometry(1.55, 1) : makeSculptedPineCone(1.55, 3.2);
-        const cI = new THREE.InstancedMesh(cGeo, foliageMat, n);
-        const cI2 = new THREE.InstancedMesh(opts.canopyStyle === 'round' ? new THREE.DodecahedronGeometry(1.1, 1) : makeSculptedPineCone(1.1, 2.4), foliageMat, n);
-        [trI, cI, cI2].forEach(m => { m.castShadow = true; m.receiveShadow = true; scene.add(m); });
+        const trM = new THREE.MeshStandardMaterial({ color: 0x5c3c24, map: pbrMaps.bark.map, bumpMap: pbrMaps.bark.bumpMap, bumpScale: 0.14, roughness: 0.92 });
+        const trI = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.10, 0.30, 3.6, 8), trM, n);
+        const brGeo = new THREE.CylinderGeometry(0.035, 0.085, 1.35, 5); brGeo.translate(0, 0.67, 0);
+        const brI = new THREE.InstancedMesh(brGeo, trM, n * 4);
+        const cI1 = new THREE.InstancedMesh(makeSculptedPineCone(1.85, 2.5), foliageMat, n);
+        const cI2 = new THREE.InstancedMesh(makeSculptedPineCone(1.50, 2.3), foliageMat, n);
+        const cI3 = new THREE.InstancedMesh(makeSculptedPineCone(1.12, 2.0), foliageMat, n);
+        const cI4 = new THREE.InstancedMesh(makeSculptedPineCone(0.72, 1.65), foliageMat, n);
+        [trI, brI, cI1, cI2, cI3, cI4].forEach(m => { m.castShadow = true; m.receiveShadow = true; scene.add(m); });
         const tc = new THREE.Color();
         const place = () => {
           for (let i = 0; i < n; i++) {
             const p = pts[i]; p.y = getTerrainHeight(p.x, p.z);
-            dummy.rotation.set(0, p.r, 0); dummy.scale.setScalar(p.s);
-            dummy.position.set(p.x, p.y + 0.9 * p.s, p.z); dummy.updateMatrix(); trI.setMatrixAt(i, dummy.matrix);
-            dummy.position.set(p.x, p.y + 2.7 * p.s, p.z); dummy.updateMatrix(); cI.setMatrixAt(i, dummy.matrix);
-            dummy.position.set(p.x, p.y + 4.1 * p.s, p.z); dummy.updateMatrix(); cI2.setMatrixAt(i, dummy.matrix);
+            dummy.rotation.order = 'XYZ'; dummy.rotation.set(0, p.r, 0); dummy.scale.setScalar(p.s);
+            dummy.position.set(p.x, p.y + 1.65 * p.s, p.z); dummy.updateMatrix(); trI.setMatrixAt(i, dummy.matrix);
+            for (let b = 0; b < 4; b++) {
+              dummy.position.set(p.x, p.y + (1.35 + (b % 2) * 0.45) * p.s, p.z);
+              dummy.rotation.order = 'YXZ'; dummy.rotation.set(1.12, p.r + b * 1.57 + 0.4, 0);
+              dummy.scale.setScalar(p.s); dummy.updateMatrix(); brI.setMatrixAt(i * 4 + b, dummy.matrix);
+            }
+            dummy.rotation.order = 'XYZ'; dummy.scale.setScalar(p.s);
+            dummy.rotation.set(0, p.r, 0); dummy.position.set(p.x, p.y + 2.25 * p.s, p.z); dummy.updateMatrix(); cI1.setMatrixAt(i, dummy.matrix);
+            dummy.rotation.set(0, p.r + 0.8, 0); dummy.position.set(p.x, p.y + 3.45 * p.s, p.z); dummy.updateMatrix(); cI2.setMatrixAt(i, dummy.matrix);
+            dummy.rotation.set(0, p.r + 1.7, 0); dummy.position.set(p.x, p.y + 4.55 * p.s, p.z); dummy.updateMatrix(); cI3.setMatrixAt(i, dummy.matrix);
+            dummy.rotation.set(0, p.r + 2.5, 0); dummy.position.set(p.x, p.y + 5.50 * p.s, p.z); dummy.updateMatrix(); cI4.setMatrixAt(i, dummy.matrix);
           }
-          trI.instanceMatrix.needsUpdate = cI.instanceMatrix.needsUpdate = cI2.instanceMatrix.needsUpdate = true;
+          trI.instanceMatrix.needsUpdate = brI.instanceMatrix.needsUpdate = true;
+          cI1.instanceMatrix.needsUpdate = cI2.instanceMatrix.needsUpdate = cI3.instanceMatrix.needsUpdate = cI4.instanceMatrix.needsUpdate = true;
         };
         for (let i = 0; i < n; i++) {
-          tc.setHSL(opts.foliageHue + (rand() - 0.5) * 0.05, opts.foliageSat, opts.foliageLit + rand() * 0.1);
-          cI.setColorAt(i, tc);
-          if (opts.snowCap) tc.setHex(0xeaf4ff);
-          cI2.setColorAt(i, tc);
+          const h = opts.foliageHue + (rand() - 0.5) * 0.04;
+          tc.setHSL(h, opts.foliageSat, opts.foliageLit * 0.88 + rand() * 0.06); cI1.setColorAt(i, tc);
+          tc.setHSL(h, opts.foliageSat, opts.foliageLit + rand() * 0.07); cI2.setColorAt(i, tc);
+          if (opts.snowCap) { tc.setHSL(h, opts.foliageSat * 0.7, Math.min(0.86, opts.foliageLit + 0.34)); cI3.setColorAt(i, tc); tc.setHex(0xedf5ff); cI4.setColorAt(i, tc); }
+          else { tc.setHSL(h, opts.foliageSat, opts.foliageLit + 0.06 + rand() * 0.06); cI3.setColorAt(i, tc); tc.setHSL(h, opts.foliageSat, opts.foliageLit + 0.1 + rand() * 0.06); cI4.setColorAt(i, tc); }
         }
         place();
         dynamicGrounders.push(place);
