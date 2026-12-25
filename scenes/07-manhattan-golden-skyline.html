@@ -400,8 +400,10 @@
           shader.uniforms.uWindTime = foliageWindUniform;
           shader.vertexShader = 'uniform float uWindTime;\n' + shader.vertexShader;
           shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-            vec4 iw = vec4(0.0, 0.0, 0.0, 1.0); #ifdef USE_INSTANCING
-            iw = instanceMatrix * iw; #endif
+            vec4 iw = vec4(0.0, 0.0, 0.0, 1.0);
+#ifdef USE_INSTANCING
+            iw = instanceMatrix * iw;
+#endif
             float sm = clamp(position.y, 0.0, 1.5);
             transformed.x += sin(uWindTime * ${speed.toFixed(2)} + iw.x * 0.45 + iw.z * 0.35) * ${strength.toFixed(3)} * sm * sm;`);
         };
