@@ -3,103 +3,605 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Procedural 3D Worlds — 11 Interactive Three.js Scenes + AI Agent SKILL.md</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <title>NovelaShaders — 11 Interactive Procedural 3D Worlds + AI Agent SKILL.md</title>
   <style>
-    body { background: #070c14; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
-    .card { transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
-    .card:hover { transform: translateY(-4px); border-color: rgba(245, 158, 11, 0.55); box-shadow: 0 18px 40px rgba(0,0,0,0.45); }
-    .filter-btn.active { background: rgba(245, 158, 11, 0.22); border-color: rgba(245, 158, 11, 0.7); color: #fde68a; }
+    :root {
+      --bg: #070c14;
+      --surface: rgba(15, 23, 42, 0.78);
+      --surface-strong: rgba(15, 23, 42, 0.94);
+      --border: rgba(255, 255, 255, 0.11);
+      --border-hover: rgba(245, 158, 11, 0.58);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.18);
+      --amber-text: #fde68a;
+      --sky: #38bdf8;
+      --violet: #a78bfa;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at 18% 0%, rgba(245, 158, 11, 0.08), transparent 36%),
+                  radial-gradient(circle at 86% 12%, rgba(56, 189, 248, 0.08), transparent 34%),
+                  var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 36px 20px 56px;
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-strong);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      margin-bottom: 28px;
+      min-height: 270px;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .hero img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.92;
+    }
+
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(2, 6, 23, 0.96) 10%, rgba(2, 6, 23, 0.58) 55%, rgba(2, 6, 23, 0.14) 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      padding: 32px;
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      border: 1px solid transparent;
+    }
+
+    .badge-amber { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border-color: rgba(251, 191, 36, 0.35); }
+    .badge-sky { background: rgba(14, 165, 233, 0.2); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); }
+    .badge-violet { background: rgba(139, 92, 246, 0.22); color: #ddd6fe; border-color: rgba(167, 139, 250, 0.4); }
+
+    h1 {
+      font-size: clamp(1.8rem, 3.6vw, 2.55rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+
+    .hero-desc {
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      margin-top: 8px;
+      max-width: 640px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+    }
+
+    .btn:hover { background: rgba(255, 255, 255, 0.12); transform: translateY(-1px); }
+    .btn:focus-visible, .filter-btn:focus-visible, .search-input:focus-visible, .card:focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: rgba(245, 158, 11, 0.24);
+      border-color: rgba(245, 158, 11, 0.65);
+      color: var(--amber-text);
+    }
+
+    .btn-primary:hover { background: rgba(245, 158, 11, 0.34); }
+
+    .btn-violet {
+      background: rgba(139, 92, 246, 0.18);
+      border-color: rgba(167, 139, 250, 0.45);
+      color: #ede9fe;
+    }
+
+    .btn-violet:hover { background: rgba(139, 92, 246, 0.3); }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      padding: 7px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .filter-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+
+    .filter-btn.active {
+      background: var(--amber-soft);
+      border-color: rgba(245, 158, 11, 0.72);
+      color: var(--amber-text);
+    }
+
+    .search-wrap {
+      position: relative;
+      min-width: 220px;
+      flex: 1 1 240px;
+      max-width: 320px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 8px 34px 8px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .search-input::placeholder { color: #64748b; }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 16px;
+      cursor: pointer;
+      display: none;
+      padding: 2px 5px;
+    }
+
+    .search-clear.visible { display: inline-flex; }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+    }
+
+    /* Grid & Cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 960px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: 1fr; }
+      .hero-content { padding: 22px; }
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-hover);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .card-thumb {
+      position: relative;
+      height: 152px;
+      padding: 14px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+
+    .card-thumb img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.88;
+    }
+
+    .card-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(2, 6, 23, 0.92), rgba(2, 6, 23, 0.22));
+    }
+
+    .card-top-row {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 8px;
+    }
+
+    .pill-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: rgba(0, 0, 0, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #e2e8f0;
+    }
+
+    .launch-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #fcd34d;
+    }
+
+    .card-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .card-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 6px;
+      flex: 1;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: #cbd5e1;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 52px 20px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      background: rgba(15, 23, 42, 0.45);
+      color: var(--muted);
+    }
+
+    .empty-state h3 { color: #fff; margin-bottom: 6px; font-size: 1rem; }
+
+    /* Category gradients */
+    .g-01 { background: linear-gradient(135deg, rgba(217, 119, 6, 0.55), rgba(13, 148, 136, 0.55)); }
+    .g-02 { background: linear-gradient(135deg, rgba(2, 132, 199, 0.55), rgba(55, 48, 163, 0.6)); }
+    .g-03 { background: linear-gradient(135deg, rgba(236, 72, 153, 0.55), rgba(4, 120, 87, 0.55)); }
+    .g-04 { background: linear-gradient(135deg, rgba(37, 99, 235, 0.55), rgba(245, 158, 11, 0.55)); }
+    .g-05 { background: linear-gradient(135deg, rgba(192, 38, 211, 0.55), rgba(8, 145, 178, 0.55)); }
+    .g-06 { background: linear-gradient(135deg, rgba(234, 88, 12, 0.55), rgba(15, 118, 110, 0.55)); }
+    .g-07 { background: linear-gradient(135deg, rgba(245, 158, 11, 0.55), rgba(51, 65, 85, 0.72)); }
+    .g-08 { background: linear-gradient(135deg, rgba(5, 150, 105, 0.58), rgba(180, 83, 9, 0.55)); }
+    .g-09 { background: linear-gradient(135deg, rgba(234, 88, 12, 0.62), rgba(30, 41, 59, 0.78)); }
+    .g-10 { background: linear-gradient(135deg, rgba(6, 182, 212, 0.55), rgba(49, 46, 129, 0.7)); }
+    .g-11 { background: linear-gradient(135deg, rgba(234, 88, 12, 0.55), rgba(4, 120, 87, 0.55)); }
+
+    footer {
+      margin-top: 48px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    footer a { color: #cbd5e1; text-decoration: underline; text-underline-offset: 3px; }
   </style>
 </head>
-<body class="text-slate-100 min-h-screen">
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
-    <!-- Hero -->
-    <header class="rounded-3xl overflow-hidden border border-white/10 bg-slate-900/70 mb-10 shadow-2xl">
-      <div class="relative aspect-[16/7] min-h-[220px] w-full overflow-hidden">
-        <img src="screenshots/01-whispering-falls-cottage.png" alt="Whispering Falls Cottage 3D Scene" class="w-full h-full object-cover" />
-        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/55 to-transparent"></div>
-        <div class="absolute bottom-0 left-0 right-0 p-6 sm:p-8">
-          <div class="flex flex-wrap gap-2 mb-3">
-            <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-500/20 text-amber-300 border border-amber-400/35">Pure Code 3D &middot; Zero Assets</span>
-            <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-sky-500/20 text-sky-300 border border-sky-400/35">Three.js + Custom GLSL</span>
-            <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-violet-500/20 text-violet-300 border border-violet-400/35">Includes AI Agent SKILL.md</span>
+<body>
+  <div class="container">
+    <header class="hero">
+      <img src="screenshots/01-whispering-falls-cottage.png" alt="Whispering Falls Cottage 3D WebGL Scene" />
+      <div class="hero-scrim"></div>
+      <div class="hero-content">
+        <div>
+          <div class="badges">
+            <span class="badge badge-amber">Pure Code 3D &middot; Zero Assets</span>
+            <span class="badge badge-sky">Three.js + Custom GLSL</span>
+            <span class="badge badge-violet">100% Offline Gallery</span>
           </div>
-          <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-white">Procedural 3D Worlds</h1>
-          <p class="text-slate-300 text-sm sm:text-base mt-1.5 max-w-2xl">
+          <h1>NovelaShaders</h1>
+          <p class="hero-desc">
             11 interactive, single-file WebGL worlds built with procedural modeling, noise displacement, instanced foliage, PBR materials, shadow mapping, Voronoi water shaders, volumetric light, and selective bloom.
           </p>
+        </div>
+        <div class="hero-actions">
+          <button type="button" id="random-btn" class="btn btn-primary" title="Launch a random 3D world (R)">&#x1F3B2; Surprise Me</button>
+          <a href="SKILL.md" class="btn btn-violet">AI Agent SKILL.md &rarr;</a>
         </div>
       </div>
     </header>
 
-    <!-- Category Filters -->
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-      <div class="flex flex-wrap gap-2">
-        <button type="button" data-cat="All" class="filter-btn active px-4 py-1.5 rounded-xl border border-white/15 bg-white/5 text-xs font-medium transition">All Worlds (11)</button>
-        <button type="button" data-cat="Village" class="filter-btn px-4 py-1.5 rounded-xl border border-white/15 bg-white/5 text-xs font-medium transition">Village (4)</button>
-        <button type="button" data-cat="City" class="filter-btn px-4 py-1.5 rounded-xl border border-white/15 bg-white/5 text-xs font-medium transition">City (3)</button>
-        <button type="button" data-cat="Nature" class="filter-btn px-4 py-1.5 rounded-xl border border-white/15 bg-white/5 text-xs font-medium transition">Nature (4)</button>
+    <div class="toolbar">
+      <div class="filters" role="group" aria-label="Filter worlds by category">
+        <button type="button" data-cat="All" class="filter-btn active" aria-pressed="true">All Worlds (11)</button>
+        <button type="button" data-cat="Village" class="filter-btn" aria-pressed="false">Village (4)</button>
+        <button type="button" data-cat="City" class="filter-btn" aria-pressed="false">City (3)</button>
+        <button type="button" data-cat="Nature" class="filter-btn" aria-pressed="false">Nature (4)</button>
       </div>
-      <a href="SKILL.md" class="px-3.5 py-1.5 rounded-xl border border-violet-400/40 bg-violet-500/15 hover:bg-violet-500/25 text-violet-200 text-xs font-medium transition">
-        Read AI Agent SKILL.md &rarr;
-      </a>
+
+      <div class="search-wrap">
+        <input id="search-input" class="search-input" type="search" placeholder="Search worlds or shaders..." aria-label="Search 3D worlds" autocomplete="off" />
+        <button type="button" id="search-clear" class="search-clear" aria-label="Clear search">&times;</button>
+      </div>
     </div>
 
-    <!-- Gallery Grid -->
-    <main id="grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></main>
+    <div class="meta-row">
+      <span id="count-label">Showing 11 of 11 procedural worlds</span>
+      <span>Shortcuts: <span class="kbd">/</span> search &middot; <span class="kbd">1</span>–<span class="kbd">4</span> filter &middot; <span class="kbd">R</span> random</span>
+    </div>
 
-    <footer class="mt-12 pt-6 border-t border-white/10 text-center text-xs text-slate-400">
-      Built with pure Three.js, GLSL shaders &amp; Web Audio API &middot; MIT License
+    <main id="grid" class="grid" aria-live="polite"></main>
+
+    <footer>
+      <span>Built with pure Three.js, GLSL shaders &amp; Web Audio API &middot; Zero CDN required for gallery</span>
+      <span>MIT License &copy; 2026 <a href="https://github.com/NetherMite-Dev/NovelaShaders" target="_blank" rel="noopener noreferrer">NetherMite-Dev</a></span>
     </footer>
   </div>
 
   <script>
     (function () {
       const SCENES = [
-        { id: '01', cat: 'Village', title: 'Whispering Falls Cottage', file: 'scenes/01-whispering-falls-cottage.html', desc: 'Flagship scene: parametric cottage, dual-tier waterfall, Voronoi caustics, 2,600+ instanced grass tufts, PBR IBL, volumetric rays & bloom.', grad: 'from-amber-600/40 to-teal-700/40', img: 'screenshots/01-whispering-falls-cottage.png' },
-        { id: '02', cat: 'Village', title: 'Alpine Snow Village', file: 'scenes/02-alpine-snow-village.html', desc: 'Snow-roofed timber chalets, frozen alpine pond, warm streetlamps, frosted pine forest & gentle snowfall.', grad: 'from-sky-600/40 to-indigo-800/40' },
-        { id: '03', cat: 'Village', title: 'Sakura Shrine Village', file: 'scenes/03-sakura-shrine-village.html', desc: 'Three-tier hillside pagoda, vermilion torii gates, arched bridge, emerald koi pond & drifting cherry blossom petals.', grad: 'from-pink-500/40 to-emerald-700/40' },
-        { id: '04', cat: 'Village', title: 'Santorini Cliff Village', file: 'scenes/04-mediterranean-cliff-village.html', desc: 'Whitewashed terraced villas, Aegean blue domes clinging to sunlit cliffs & moored sailboat on turquoise waves.', grad: 'from-blue-600/40 to-amber-500/40' },
-        { id: '05', cat: 'City', title: 'Neon Rain Cyberpunk City', file: 'scenes/05-cyberpunk-neon-city.html', desc: 'Reflective rainy streets, towering procedural skyscrapers, glowing holographic billboards & neon bloom.', grad: 'from-fuchsia-600/40 to-cyan-600/40' },
-        { id: '06', cat: 'City', title: 'Venetian Sunset Canals', file: 'scenes/06-venetian-canal-city.html', desc: 'Terracotta palazzos flanking a winding Grand Canal, arched stone bridge, moored gondolas & golden hour bloom.', grad: 'from-orange-500/40 to-teal-700/40' },
-        { id: '07', cat: 'City', title: 'Golden Hour Harbor Skyline', file: 'scenes/07-manhattan-golden-skyline.html', desc: 'Stepped Art Deco & reflective glass monoliths, crimson suspension bridge & shimmering sunset harbor.', grad: 'from-amber-500/40 to-slate-700/40' },
-        { id: '08', cat: 'Nature', title: 'Redwood Cathedral Forest', file: 'scenes/08-redwood-mist-forest.html', desc: 'Colossal furrowed-bark redwoods, fallen log creek crossing, dense swaying ferns & morning god rays.', grad: 'from-emerald-600/40 to-amber-700/40' },
-        { id: '09', cat: 'Nature', title: 'Obsidian Caldera & Lava Falls', file: 'scenes/09-volcanic-caldera-lake.html', desc: 'Ridged volcanic crater cliffs, glowing molten magma cascade shader, basalt spires & rising ember particles.', grad: 'from-orange-600/40 to-slate-800/40' },
-        { id: '10', cat: 'Nature', title: 'Bioluminescent Tropical Cove', file: 'scenes/10-bioluminescent-cove.html', desc: 'Starlit sandy lagoon, curved procedural palms, basalt sea arch & glowing cyan bioluminescent plankton.', grad: 'from-cyan-500/40 to-indigo-900/40' },
-        { id: '11', cat: 'Nature', title: 'Red Rock Desert Oasis', file: 'scenes/11-desert-oasis-canyon.html', desc: 'Stratified sandstone mesas, palm-ringed emerald spring, desert tent, campfire glow & golden sunbeams.', grad: 'from-orange-600/40 to-emerald-700/40' }
+        { id: '01', cat: 'Village', title: 'Whispering Falls Cottage', file: 'scenes/01-whispering-falls-cottage.html', desc: 'Flagship scene: parametric cottage, dual-tier waterfall, Voronoi caustics, 2,600+ instanced grass tufts, PBR IBL, volumetric rays & bloom.', tags: ['Voronoi', 'PBR IBL', 'Bloom'], img: 'screenshots/01-whispering-falls-cottage.png' },
+        { id: '02', cat: 'Village', title: 'Alpine Snow Village', file: 'scenes/02-alpine-snow-village.html', desc: 'Snow-roofed timber chalets, frozen alpine pond, warm streetlamps, frosted pine forest & gentle snowfall.', tags: ['Snowfall', 'Ice Pond', 'Chalets'] },
+        { id: '03', cat: 'Village', title: 'Sakura Shrine Village', file: 'scenes/03-sakura-shrine-village.html', desc: 'Three-tier hillside pagoda, vermilion torii gates, arched bridge, emerald koi pond & drifting cherry blossom petals.', tags: ['Pagoda', 'Petals', 'Koi Pond'] },
+        { id: '04', cat: 'Village', title: 'Santorini Cliff Village', file: 'scenes/04-mediterranean-cliff-village.html', desc: 'Whitewashed terraced villas, Aegean blue domes clinging to sunlit cliffs & moored sailboat on turquoise waves.', tags: ['Aegean Sea', 'Cliffs', 'Sailboat'] },
+        { id: '05', cat: 'City', title: 'Neon Rain Cyberpunk City', file: 'scenes/05-cyberpunk-neon-city.html', desc: 'Wet reflective streets, neon sky-bridges, rooftop holo-rings, hover traffic, procedural skyscrapers & moody bloom.', tags: ['Rain', 'Neon Bloom', 'Sky-Bridges'] },
+        { id: '06', cat: 'City', title: 'Venetian Sunset Canals', file: 'scenes/06-venetian-canal-city.html', desc: 'Terracotta palazzos flanking a winding Grand Canal, mooring poles, glowing canal streetlamps, cypresses & golden hour bloom.', tags: ['Canals', 'Sunset', 'Palazzos'] },
+        { id: '07', cat: 'City', title: 'Golden Hour Harbor Skyline', file: 'scenes/07-manhattan-golden-skyline.html', desc: 'Stepped Art Deco & glass monoliths, crimson suspension bridge with catenary cables & branching waterfront park trees.', tags: ['Skyline', 'Bridge', 'Harbor'] },
+        { id: '08', cat: 'Nature', title: 'Redwood Cathedral Forest', file: 'scenes/08-redwood-mist-forest.html', desc: 'Colossal furrowed-bark redwoods, fallen log creek crossing, dense swaying ferns & morning god rays.', tags: ['God Rays', 'Redwoods', 'Ferns'] },
+        { id: '09', cat: 'Nature', title: 'Obsidian Caldera & Lava Falls', file: 'scenes/09-volcanic-caldera-lake.html', desc: 'Ridged volcanic crater cliffs, glowing caldera magma fissures, highland rim pines, basalt spires & rising embers.', tags: ['Magma GLSL', 'Caldera', 'Embers'] },
+        { id: '10', cat: 'Nature', title: 'Bioluminescent Tropical Cove', file: 'scenes/10-bioluminescent-cove.html', desc: 'Starlit sandy lagoon, curved procedural palms, basalt sea arch & glowing cyan bioluminescent plankton.', tags: ['Plankton', 'Night Sky', 'Sea Arch'] },
+        { id: '11', cat: 'Nature', title: 'Red Rock Desert Oasis', file: 'scenes/11-desert-oasis-canyon.html', desc: 'Stratified sandstone mesas, curved ringed oasis palms with coconuts & 10 arched fronds, desert tent & campfire glow.', tags: ['Mesas', 'Oasis', 'Campfire'] }
       ];
 
+      let activeCat = 'All';
+      let query = '';
+
       const grid = document.getElementById('grid');
-      function render(cat) {
-        const list = cat === 'All' ? SCENES : SCENES.filter(s => s.cat === cat);
+      const countLabel = document.getElementById('count-label');
+      const searchInput = document.getElementById('search-input');
+      const searchClear = document.getElementById('search-clear');
+      const filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
+      const randomBtn = document.getElementById('random-btn');
+
+      function matchesQuery(scene, q) {
+        if (!q) return true;
+        const haystack = [scene.id, scene.cat, scene.title, scene.desc, ...(scene.tags || [])].join(' ').toLowerCase();
+        return haystack.includes(q);
+      }
+
+      function render() {
+        const q = query.trim().toLowerCase();
+        const list = SCENES.filter(s => (activeCat === 'All' || s.cat === activeCat) && matchesQuery(s, q));
+
+        countLabel.textContent = `Showing ${list.length} of ${SCENES.length} procedural worlds`;
+        searchClear.classList.toggle('visible', q.length > 0);
+
+        if (!list.length) {
+          grid.innerHTML = `
+            <div class="empty-state">
+              <h3>No matching 3D worlds found</h3>
+              <p>Try clearing your search or switching back to all categories.</p>
+              <button type="button" id="reset-filters-btn" class="btn btn-primary" style="margin-top: 14px;">Reset Filters</button>
+            </div>`;
+          const resetBtn = document.getElementById('reset-filters-btn');
+          if (resetBtn) {
+            resetBtn.addEventListener('click', () => {
+              query = '';
+              searchInput.value = '';
+              setCategory('All');
+            });
+          }
+          return;
+        }
+
         grid.innerHTML = list.map(s => `
-          <a href="${s.file}" class="card block rounded-2xl overflow-hidden border border-white/10 bg-slate-900/75">
-            <div class="h-36 w-full relative bg-gradient-to-br ${s.grad} flex items-end p-4 overflow-hidden">
-              ${s.img ? `<img src="${s.img}" alt="${s.title}" class="absolute inset-0 w-full h-full object-cover opacity-85" />` : ''}
-              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent"></div>
-              <div class="relative z-10 flex items-center justify-between w-full">
-                <span class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-black/45 border border-white/15 text-slate-200">#${s.id} &middot; ${s.cat}</span>
-                <span class="text-[11px] font-medium text-amber-300">Launch 3D &rarr;</span>
+          <a href="${s.file}" class="card">
+            <div class="card-thumb g-${s.id}">
+              ${s.img ? `<img src="${s.img}" alt="${s.title}" />` : ''}
+              <div class="card-scrim"></div>
+              <div class="card-top-row">
+                <span class="pill-id">#${s.id} &middot; ${s.cat}</span>
+                <span class="launch-label">Launch 3D &rarr;</span>
               </div>
             </div>
-            <div class="p-4">
-              <h2 class="font-semibold text-white text-base">${s.title}</h2>
-              <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">${s.desc}</p>
+            <div class="card-body">
+              <h2 class="card-title">${s.title}</h2>
+              <p class="card-desc">${s.desc}</p>
+              <div class="tag-row">
+                ${(s.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}
+              </div>
             </div>
           </a>
         `).join('');
       }
 
-      document.querySelectorAll('.filter-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          render(btn.getAttribute('data-cat'));
+      function setCategory(cat) {
+        activeCat = cat;
+        filterBtns.forEach(btn => {
+          const isMatch = btn.getAttribute('data-cat') === cat;
+          btn.classList.toggle('active', isMatch);
+          btn.setAttribute('aria-pressed', String(isMatch));
         });
+        render();
+      }
+
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => setCategory(btn.getAttribute('data-cat')));
       });
 
-      render('All');
+      searchInput.addEventListener('input', () => {
+        query = searchInput.value;
+        render();
+      });
+
+      searchClear.addEventListener('click', () => {
+        query = '';
+        searchInput.value = '';
+        searchInput.focus();
+        render();
+      });
+
+      function launchRandom() {
+        const pick = SCENES[Math.floor(Math.random() * SCENES.length)];
+        window.location.href = pick.file;
+      }
+
+      randomBtn.addEventListener('click', launchRandom);
+
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        const typing = tag === 'input' || tag === 'textarea';
+
+        if (e.key === '/' && !typing) {
+          e.preventDefault();
+          searchInput.focus();
+          return;
+        }
+        if (e.key === 'Escape' && document.activeElement === searchInput) {
+          query = '';
+          searchInput.value = '';
+          searchInput.blur();
+          render();
+          return;
+        }
+        if (typing) return;
+
+        const keyMap = { '1': 'All', '2': 'Village', '3': 'City', '4': 'Nature' };
+        if (keyMap[e.key]) {
+          setCategory(keyMap[e.key]);
+        } else if (e.key === 'r' || e.key === 'R') {
+          launchRandom();
+        }
+      });
+
+      render();
     })();
   </script>
 </body>

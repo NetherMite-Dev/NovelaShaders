@@ -4,7 +4,7 @@
 
 **Production-grade procedural 3D WebGL worlds, custom GLSL shaders, and an AI Agent `SKILL.md` — built in pure code with zero external assets.**
 
-[![GitHub Stars](https://img.shields.io/github/stars/NetherMite-dev/NovelaShaders?style=for-the-badge&color=f59e0b)](https://github.com/NetherMite-dev/NovelaShaders/stargazers)
+[![GitHub Stars](https://img.shields.io/github/stars/NetherMite-Dev/NovelaShaders?style=for-the-badge&color=f59e0b)](https://github.com/NetherMite-Dev/NovelaShaders/stargazers)
 [![Live Demo](https://img.shields.io/badge/Live%20Gallery-GitHub%20Pages-0ea5e9?style=for-the-badge)](https://nethermite-dev.github.io/NovelaShaders/)
 [![Three.js](https://img.shields.io/badge/Three.js-r128%20WebGL-111827?style=for-the-badge&logo=three.js)](https://threejs.org/)
 [![AI Agent Skill](https://img.shields.io/badge/AI%20Agent-SKILL.md-8b5cf6?style=for-the-badge)](./SKILL.md)
@@ -22,7 +22,7 @@
 
 **NovelaShaders** is an open-source showcase and engineering blueprint for building **realistic, interactive, 60 FPS 3D environments** directly in the browser using **Three.js**, **custom GLSL shaders**, **procedural Canvas PBR textures**, and **Web Audio synthesis**—with **zero external `.glb` models, zero image textures, and zero audio files**.
 
-Every world is a **single self-contained HTML file** that opens instantly in any modern browser, accompanied by [`SKILL.md`](./SKILL.md) so AI coding agents (**Gemini, Claude Code, Cursor, Windsurf, GitHub Copilot**) can learn the exact 10-pillar pipeline and generate new procedural 3D worlds on demand.
+The gallery launcher ([`index.html`](./index.html)) uses **100% self-contained zero-CDN CSS and JavaScript** with instant live search, shader feature tags, category filters, keyboard shortcuts, and a random-world launcher. Every world is a **single self-contained HTML file**, accompanied by [`SKILL.md`](./SKILL.md) so AI coding agents (**Gemini, Claude Code, Cursor, Windsurf, GitHub Copilot**) can learn the exact 10-pillar pipeline and generate new procedural 3D worlds on demand.
 
 ---
 
@@ -58,7 +58,7 @@ flowchart LR
 
 ## Interactive 3D Worlds (11 Scenes)
 
-Launch the full interactive gallery at **[`index.html`](./index.html)** (or live via [GitHub Pages](https://nethermite-dev.github.io/NovelaShaders/)):
+Launch the full zero-CDN interactive gallery at **[`index.html`](./index.html)** (or live via [GitHub Pages](https://nethermite-dev.github.io/NovelaShaders/)):
 
 | # | World | Category | Key Features | Launch |
 |---|---|---|---|---|
@@ -66,17 +66,28 @@ Launch the full interactive gallery at **[`index.html`](./index.html)** (or live
 | 02 | **Alpine Snow Village** | Village | Snow-blanketed chalets, frozen pond, glowing streetlamps, frosted pine forest & snowfall | [Open Scene](./scenes/02-alpine-snow-village.html) |
 | 03 | **Sakura Shrine Village** | Village | 3-tier hillside pagoda, vermilion torii gates, arched bridge, emerald koi pond & drifting petals | [Open Scene](./scenes/03-sakura-shrine-village.html) |
 | 04 | **Santorini Cliff Village** | Village | Whitewashed terraced villas, Aegean blue domes, sailboat & sunlit Mediterranean sea | [Open Scene](./scenes/04-mediterranean-cliff-village.html) |
-| 05 | **Neon Rain Cyberpunk City** | City | Rain-slicked streets, procedural neon skyscrapers, holographic billboards & moody bloom | [Open Scene](./scenes/05-cyberpunk-neon-city.html) |
-| 06 | **Venetian Sunset Canals** | City | Terracotta palazzos, arched stone bridge, moored gondolas & sunset canal caustics | [Open Scene](./scenes/06-venetian-canal-city.html) |
-| 07 | **Golden Hour Harbor Skyline** | City | Stepped Art Deco & glass skyscrapers, crimson suspension bridge & shimmering sunset harbor | [Open Scene](./scenes/07-manhattan-golden-skyline.html) |
+| 05 | **Neon Rain Cyberpunk City** | City | Wet reflective streets, neon sky-bridges, rooftop holo-rings, hover traffic, procedural skyscrapers & moody bloom | [Open Scene](./scenes/05-cyberpunk-neon-city.html) |
+| 06 | **Venetian Sunset Canals** | City | Terracotta palazzos, mooring poles, glowing canal streetlamps, piazza cypresses & golden hour bloom | [Open Scene](./scenes/06-venetian-canal-city.html) |
+| 07 | **Golden Hour Harbor Skyline** | City | Stepped Art Deco & glass monoliths, crimson suspension bridge with catenary cables & waterfront park trees | [Open Scene](./scenes/07-manhattan-golden-skyline.html) |
 | 08 | **Redwood Cathedral Forest** | Nature | Colossal furrowed-bark redwoods, fallen log creek crossing, fern floor & morning god rays | [Open Scene](./scenes/08-redwood-mist-forest.html) |
-| 09 | **Obsidian Caldera & Lava Falls** | Nature | Ridged volcanic crater cliffs, glowing molten magma cascade shader, basalt spires & rising embers | [Open Scene](./scenes/09-volcanic-caldera-lake.html) |
+| 09 | **Obsidian Caldera & Lava Falls** | Nature | Ridged volcanic crater cliffs, glowing caldera magma fissures, highland rim pines & rising embers | [Open Scene](./scenes/09-volcanic-caldera-lake.html) |
 | 10 | **Bioluminescent Tropical Cove** | Nature | Starlit sandy lagoon, curved procedural palms, basalt sea arch & glowing cyan plankton | [Open Scene](./scenes/10-bioluminescent-cove.html) |
-| 11 | **Red Rock Desert Oasis** | Nature | Stratified sandstone mesas, palm-ringed emerald spring, desert tent & campfire glow | [Open Scene](./scenes/11-desert-oasis-canyon.html) |
+| 11 | **Red Rock Desert Oasis** | Nature | Stratified sandstone mesas, curved ringed palms with coconuts & 10 arched fronds, desert tent & campfire glow | [Open Scene](./scenes/11-desert-oasis-canyon.html) |
 
 ---
 
 ## Controls & Shortcuts
+
+### Gallery (`index.html`)
+
+| Input | Action |
+|---|---|
+| **`/`** | Focus live world/shader search |
+| **`Esc`** | Clear search |
+| **`1` – `4`** | Switch category filters (`All`, `Village`, `City`, `Nature`) |
+| **`R`** | Launch a random 3D world |
+
+### Inside Every 3D Scene
 
 | Input | Action |
 |---|---|
@@ -104,7 +115,7 @@ Using SKILL.md, build a single-file interactive 3D floating sky island with a wi
 No build step or `npm install` required:
 
 ```bash
-git clone https://github.com/NetherMite-dev/NovelaShaders.git
+git clone https://github.com/NetherMite-Dev/NovelaShaders.git
 cd NovelaShaders
 # Open index.html directly in your browser, or run a lightweight local server:
 npx serve .
@@ -116,4 +127,4 @@ npx serve .
 
 Contributions, new procedural worlds, and shader optimizations are welcome—see [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines.
 
-Released under the **[MIT License](./LICENSE)** © 2026 [NetherMite-dev](https://github.com/NetherMite-dev). If **NovelaShaders** helped you build or learn procedural 3D WebGL, please consider giving it a star!
+Released under the **[MIT License](./LICENSE)** © 2026 [NetherMite-Dev](https://github.com/NetherMite-Dev). If **NovelaShaders** helped you build or learn procedural 3D WebGL, please consider giving it a star!
