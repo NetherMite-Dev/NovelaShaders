@@ -538,7 +538,23 @@
             addBox(heroGroup, 0.18, 0.06, 1.8, neonMats[0], 0, 0.42, s);
             addBox(heroGroup, 1.8, 0.06, 0.18, neonMats[1], s, 0.42, 0);
           }
-        
+        // Elevated neon sky-bridges, rooftop holo-rings & hovering traffic trails
+      const matWetRoad = new THREE.MeshPhysicalMaterial({ color: 0x0b101d, roughness: 0.14, metalness: 0.25, clearcoat: 1.0, clearcoatRoughness: 0.08 });
+      addBox(heroGroup, 5.2, 0.08, 42, matWetRoad, 0, 0.36, 0);
+      addBox(heroGroup, 42, 0.08, 5.2, matWetRoad, 0, 0.36, 0);
+      for (const [bx, by, bz, bw, bd] of [[0, 9.5, -8.5, 11.5, 1.6], [0, 13.5, 8.5, 11.5, 1.6], [-8.5, 11.2, 0, 1.6, 11.5], [8.5, 14.5, 0, 1.6, 11.5]]) {
+        addBox(heroGroup, bw, 0.55, bd, matTower, bx, by, bz);
+        addBox(heroGroup, bw, 0.12, bd + 0.12, neonMats[0], bx, by + 0.34, bz);
+      }
+      for (const [hx, hy, hz, mi] of [[-12, 22, -12, 0], [12, 25, -10, 1], [-10, 20, 12, 2], [11, 24, 11, 0]]) {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.11, 8, 28), neonMats[mi]);
+        ring.position.set(hx, hy, hz); ring.rotation.x = Math.PI * 0.5; heroGroup.add(ring);
+      }
+      for (let v = 0; v < 8; v++) {
+        const lane = (v % 2 === 0 ? -1.4 : 1.4), alt = 3.2 + (v % 4) * 2.4;
+        addBox(heroGroup, 0.48, 0.24, 1.4, matTower, lane, alt, -16 + v * 4.5);
+        addBox(heroGroup, 0.16, 0.12, 2.8, neonMats[v % 2], lane, alt, -17.6 + v * 4.5);
+      }
 
       // Weather / Atmospheric Particle System (Snow, Petals, Rain, Embers, Plankton, Dust)
       const W_COUNT = 520;
