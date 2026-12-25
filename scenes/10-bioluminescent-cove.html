@@ -510,36 +510,37 @@
       const heroGroup = new THREE.Group();
       scene.add(heroGroup);
       
-          // Curved procedural tropical palm trees along the sandy beach
-          const matPalmTrunk = new THREE.MeshStandardMaterial({ color: 0x7c5c3e, map: pbrMaps.bark.map, bumpMap: pbrMaps.bark.bumpMap, bumpScale: 0.1, roughness: 0.88 });
-          const matFrond = new THREE.MeshStandardMaterial({ color: 0x2f7d42, map: pbrMaps.pine.map, roughness: 0.75, side: THREE.DoubleSide });
-          const palmPts = [[6.8, 3.5], [9.5, 0.8], [5.8, -1.2], [11.0, 5.2], [-9.5, 4.5], [-8.0, -2.5]];
-          for (const [px, pz] of palmPts) {
-            const py = getTerrainHeight(px, pz);
-            const pg = new THREE.Group();
-            pg.position.set(px, py, pz);
+          // Sculpted curved tropical palm trees with ringed trunks, coconuts & 10 arched tapered fronds
+          const matPalmTrunk = new THREE.MeshStandardMaterial({ color: 0x7e5d3f, map: pbrMaps.bark.map, bumpMap: pbrMaps.bark.bumpMap, bumpScale: 0.14, roughness: 0.90 });
+          const matCoco = new THREE.MeshStandardMaterial({ color: 0x4d331d, roughness: 0.85 });
+          const mkFrondGeo = (len, w) => {
+            const g = new THREE.PlaneGeometry(w, len, 2, 9); g.translate(0, len * 0.5, 0);
+            const pa = g.attributes.position;
+            for (let i = 0; i < pa.count; i++) {
+              const vx = pa.getX(i), vy = pa.getY(i), t = vy / len;
+              const taper = Math.sin(Math.pow(t, 0.65) * Math.PI);
+              pa.setXYZ(i, vx * (0.18 + taper * 0.95), Math.sin(t * Math.PI * 0.72) * len * 0.88 - Math.abs(vx) * 0.22, Math.pow(t, 1.85) * len * 0.42);
+            }
+            g.computeVertexNormals(); return g;
+          };
+          const frondGeo = mkFrondGeo(3.2, 1.05);
+          const matFrond = new THREE.MeshStandardMaterial({ color: 0x3b8a42, map: pbrMaps.pine.map, bumpMap: pbrMaps.pine.bumpMap, bumpScale: 0.12, roughness: 0.72, side: THREE.DoubleSide });
+          attachWindSway(matFrond, 0.05, 1.6);
+          const palmPts = [[6.8, 3.5, 1.15], [9.5, 0.8, 1.05], [5.8, -1.2, 0.95], [11.0, 5.2, 1.2], [-9.5, 4.5, 1.1], [-8.0, -2.5, 1.0], [13.2, -2.0, 1.05], [-11.5, 1.2, 0.95]];
+          for (const [px, pz, sc] of palmPts) {
+            const py = getTerrainHeight(px, pz), pg = new THREE.Group(); pg.position.set(px, py - 0.15, pz);
+            const leanDir = rand() * Math.PI * 2, leanAmt = 0.24 + rand() * 0.26;
+            let cx = 0, cy = 0, cz = 0;
+            for (let s = 0; s < 9; s++) {
+              const t = s / 9, sh = 0.72 * sc, tilt = t * leanAmt;
+              const seg = new THREE.Mesh(new THREE.CylinderGeometry((0.25 - t * 0.12) * sc, (0.28 - t * 0.12) * sc, sh, 8), matPalmTrunk);
+              seg.position.set(cx, cy + sh * 0.48, cz); seg.rotation.z = -Math.cos(leanDir) * tilt; seg.rotation.x = Math.sin(leanDir) * tilt;
+              seg.castShadow = true; pg.add(seg);
+              cx += Math.cos(leanDir) * Math.sin(tilt) * sh * 0.92; cz += Math.sin(leanDir) * Math.sin(tilt) * sh * 0.92; cy += Math.cos(tilt) * sh * 0.92;
+            }
+            for (let c = 0; c < 4; c++) { const ca = c * 1.57; const co = new THREE.Mesh(new THREE.SphereGeometry(0.16 * sc, 7, 6), matCoco); co.position.set(cx + Math.cos(ca) * 0.22 * sc, cy - 0.14 * sc, cz + Math.sin(ca) * 0.22 * sc); pg.add(co); }
+            for (let f = 0; f < 10; f++) { const fm = new THREE.Mesh(frondGeo, matFrond); fm.position.set(cx, cy, cz); fm.scale.setScalar(sc); fm.rotation.order = 'YXZ'; fm.rotation.y = (f / 10) * Math.PI * 2; fm.rotation.x = 0.22 + (f % 2) * 0.26; fm.castShadow = true; pg.add(fm); }
             heroGroup.add(pg);
-            // Segmented gently curving trunk
-            let cx = 0, cy = 0;
-            for (let s = 0; s < 6; s++) {
-              const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.18 - s * 0.015, 0.22 - s * 0.015, 1.05, 7), matPalmTrunk);
-              seg.position.set(cx, cy + 0.5, 0);
-              seg.rotation.z = -0.07 * s;
-              seg.castShadow = true;
-              pg.add(seg);
-              cx += 0.11 * s;
-              cy += 0.95;
-            }
-            // Radial palm frond canopy
-            for (let f = 0; f < 7; f++) {
-              const ang = (f / 7) * Math.PI * 2;
-              const frond = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.08, 0.55), matFrond);
-              frond.position.set(cx + Math.cos(ang) * 1.2, cy + 0.1, Math.sin(ang) * 1.2);
-              frond.rotation.y = -ang;
-              frond.rotation.z = -0.35;
-              frond.castShadow = true;
-              pg.add(frond);
-            }
           }
           // Glowing cyan bioluminescent lagoon light
           const bioLight = new THREE.PointLight(0x00f5d4, 3.2, 24, 1.5);
