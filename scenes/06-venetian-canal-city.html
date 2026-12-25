@@ -542,7 +542,33 @@
             addBox(heroGroup, 0.75, 0.36, 3.8, matGondola, gx, 0.48, gz, 0, ry, 0);
             addBox(heroGroup, 0.12, 0.65, 0.12, matBrass, gx, 0.8, gz + 1.85);
           }
-        
+        // Striped Venetian mooring poles (pali da casada), warm canal lamps & piazza cypress trees
+      const matPoleRed = new THREE.MeshStandardMaterial({ color: 0x9e2b25, roughness: 0.72 });
+      const matPoleWht = new THREE.MeshStandardMaterial({ color: 0xf4eee2, roughness: 0.72 });
+      const matLampGlow = new THREE.MeshBasicMaterial({ color: 0xffe4a8 });
+      for (const [px, pz] of [[-4.8, 7.5], [-4.8, 2.5], [-4.8, -4.5], [-4.8, -9.5], [4.8, 7.5], [4.8, 2.5], [4.8, -4.5], [4.8, -9.5]]) {
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 2.4, 8), matPoleRed);
+        pole.position.set(px, 1.0, pz); pole.castShadow = true; heroGroup.add(pole);
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.45, 8), matPoleWht);
+        band.position.set(px, 1.65, pz); heroGroup.add(band);
+      }
+      for (const [lx, lz] of [[-5.6, 5.2], [-5.6, -5.2], [5.6, 5.2], [5.6, -5.2]]) {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 3.1, 6), matGondola);
+        post.position.set(lx, 2.15, lz); heroGroup.add(post);
+        const globe = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 8), matLampGlow);
+        globe.position.set(lx, 3.85, lz); heroGroup.add(globe);
+        const pt = new THREE.PointLight(0xffcb78, 1.35, 11, 1.8); pt.position.set(lx, 3.8, lz); heroGroup.add(pt);
+      }
+      const matCyp = new THREE.MeshStandardMaterial({ color: 0x2c5234, map: pbrMaps.pine.map, bumpMap: pbrMaps.pine.bumpMap, bumpScale: 0.12, roughness: 0.84 });
+      for (const [cx, cz] of [[-6.8, 9.2], [6.8, 9.2], [-6.8, -9.2], [6.8, -9.2]]) {
+        const py = getTerrainHeight(cx, cz);
+        const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.16, 1.6, 7), new THREE.MeshStandardMaterial({ color: 0x523723, roughness: 0.92 }));
+        tr.position.set(cx, py + 0.8, cz); heroGroup.add(tr);
+        for (let t = 0; t < 4; t++) {
+          const tuft = new THREE.Mesh(makeSculptedPineCone(0.68 - t * 0.11, 1.5), matCyp);
+          tuft.position.set(cx, py + 1.8 + t * 0.95, cz); tuft.castShadow = true; heroGroup.add(tuft);
+        }
+      }
 
       // Weather / Atmospheric Particle System (Snow, Petals, Rain, Embers, Plankton, Dust)
       const W_COUNT = 520;
