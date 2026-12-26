@@ -363,6 +363,7 @@
     }
 
     .tag {
+      font-family: inherit;
       font-size: 10.5px;
       font-weight: 600;
       padding: 2px 8px;
@@ -370,6 +371,15 @@
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(255, 255, 255, 0.09);
       color: #cbd5e1;
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .tag:hover, .tag:focus-visible {
+      background: var(--amber-soft);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: var(--amber-text);
+      outline: none;
     }
 
     .empty-state {
@@ -489,8 +499,11 @@
         { id: '11', cat: 'Nature', title: 'Red Rock Desert Oasis', file: 'scenes/11-desert-oasis-canyon.html', desc: 'Stratified sandstone mesas, curved ringed oasis palms with coconuts & 10 arched fronds, desert tent & campfire glow.', tags: ['Mesas', 'Oasis', 'Campfire'] }
       ];
 
-      let activeCat = 'All';
-      let query = '';
+      const VALID_CATS = ['All', 'Village', 'City', 'Nature'];
+      const urlParams = new URLSearchParams(window.location.search);
+      const initCat = urlParams.get('cat');
+      let activeCat = VALID_CATS.includes(initCat) ? initCat : 'All';
+      let query = urlParams.get('q') || '';
 
       const grid = document.getElementById('grid');
       const countLabel = document.getElementById('count-label');
@@ -498,6 +511,18 @@
       const searchClear = document.getElementById('search-clear');
       const filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
       const randomBtn = document.getElementById('random-btn');
+
+      function syncUrl() {
+        try {
+          const params = new URLSearchParams();
+          if (activeCat !== 'All') params.set('cat', activeCat);
+          const trimmed = query.trim();
+          if (trimmed) params.set('q', trimmed);
+          const qs = params.toString();
+          const next = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+          window.history.replaceState(null, '', next);
+        } catch (_) {}
+      }
 
       function matchesQuery(scene, q) {
         if (!q) return true;
@@ -511,6 +536,7 @@
 
         countLabel.textContent = `Showing ${list.length} of ${SCENES.length} procedural worlds`;
         searchClear.classList.toggle('visible', q.length > 0);
+        syncUrl();
 
         if (!list.length) {
           grid.innerHTML = `
@@ -544,7 +570,7 @@
               <h2 class="card-title">${s.title}</h2>
               <p class="card-desc">${s.desc}</p>
               <div class="tag-row">
-                ${(s.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}
+                ${(s.tags || []).map(t => `<button type="button" class="tag" data-tag="${t}" title="Filter by ${t}">${t}</button>`).join('')}
               </div>
             </div>
           </a>
@@ -610,6 +636,22 @@
         }
       });
 
+      grid.addEventListener('click', (e) => {
+        const tagBtn = e.target.closest('.tag[data-tag]');
+        if (!tagBtn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        query = tagBtn.getAttribute('data-tag') || '';
+        searchInput.value = query;
+        render();
+      });
+
+      if (query) searchInput.value = query;
+      filterBtns.forEach(btn => {
+        const isMatch = btn.getAttribute('data-cat') === activeCat;
+        btn.classList.toggle('active', isMatch);
+        btn.setAttribute('aria-pressed', String(isMatch));
+      });
       render();
     })();
   </script>
