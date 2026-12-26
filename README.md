@@ -2,7 +2,7 @@
 
 # NovelaShaders
 
-**Production-grade procedural 3D WebGL worlds, custom GLSL shaders, and an AI Agent `SKILL.md` — built in pure code with zero external assets.**
+**Real-time procedural 3D WebGL worlds, custom GLSL shaders, and an AI Agent `SKILL.md`, built in pure code with zero external assets.**
 
 [![GitHub Stars](https://img.shields.io/github/stars/NetherMite-Dev/NovelaShaders?style=for-the-badge&color=f59e0b)](https://github.com/NetherMite-Dev/NovelaShaders/stargazers)
 [![Live Demo](https://img.shields.io/badge/Live%20Gallery-GitHub%20Pages-0ea5e9?style=for-the-badge)](https://nethermite-dev.github.io/NovelaShaders/)
@@ -12,7 +12,7 @@
 
 <br />
 
-<img src="screenshots/01-whispering-falls-cottage.png" alt="NovelaShaders — Whispering Falls Cottage 3D WebGL Scene" width="100%" />
+<img src="screenshots/01-whispering-falls-cottage.png" alt="NovelaShaders: Whispering Falls Cottage 3D WebGL Scene" width="100%" />
 
 </div>
 
@@ -20,7 +20,7 @@
 
 ## Overview
 
-**NovelaShaders** is an open-source showcase and engineering blueprint for building **realistic, interactive, 60 FPS 3D environments** directly in the browser using **Three.js**, **custom GLSL shaders**, **procedural Canvas PBR textures**, and **Web Audio synthesis**—with **zero external `.glb` models, zero image textures, and zero audio files**.
+**NovelaShaders** is an open-source showcase and engineering blueprint for building **realistic, interactive, 60 FPS 3D environments** directly in the browser using **Three.js**, **custom GLSL shaders**, **procedural Canvas PBR textures**, and **Web Audio synthesis**, with **zero external `.glb` models, zero image textures, and zero audio files**.
 
 The gallery launcher ([`index.html`](./index.html)) uses **100% self-contained zero-CDN CSS and JavaScript** with instant live search, shader feature tags, category filters, keyboard shortcuts, and a random-world launcher. Every world is a **single self-contained HTML file**, accompanied by [`SKILL.md`](./SKILL.md) so AI coding agents (**Gemini, Claude Code, Cursor, Windsurf, GitHub Copilot**) can learn the exact 10-pillar pipeline and generate new procedural 3D worlds on demand.
 
@@ -125,6 +125,6 @@ npx serve .
 
 ## Contributing & License
 
-Contributions, new procedural worlds, and shader optimizations are welcome—see [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines.
+Contributions, new procedural worlds, and shader optimizations are welcome. See [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines.
 
 Released under the **[MIT License](./LICENSE)** © 2026 [NetherMite-Dev](https://github.com/NetherMite-Dev). If **NovelaShaders** helped you build or learn procedural 3D WebGL, please consider giving it a star!
