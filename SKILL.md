@@ -41,7 +41,7 @@ keywords:
 
 # Procedural 3D World Architect (`SKILL.md`)
 
-A production-ready engineering guide for AI agents (Gemini, Claude, Cursor, Copilot, Windsurf) to generate **realistic, interactive, 60 FPS 3D environments**—villages, cities, and natural landscapes—using **pure code** (Three.js + custom GLSL shaders + procedural Canvas PBR textures + Web Audio) with **zero external 3D models or image assets**.
+An engineering guide for coding agents (Gemini, Claude, Cursor, Copilot, Windsurf) to build interactive 60 FPS 3D environments (villages, cities, and natural landscapes) in Three.js with custom GLSL shaders, procedural Canvas PBR textures, and Web Audio, without external 3D models or image assets.
 
 ---
 
@@ -67,7 +67,7 @@ Every scene built with this skill implements these **10 core pillars** and their
 ## Step-by-Step Scene Architecture Pipeline
 
 ### 1. Renderer, Tone Mapping & Single-File Setup
-- Output a **single self-contained `.html` file** using Three.js r128 (`https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js`) and Tailwind CSS (`https://cdn.tailwindcss.com/3.4.17`).
+- Output a single self-contained `.html` file using Three.js r128 (`https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js`) with inline CSS (no external CSS CDN required).
 - Cap pixel ratio to `Math.min(window.devicePixelRatio || 1, 2)` to avoid 3x/4x mobile GPU fill-rate stalls.
 - Configure `ACESFilmicToneMapping`, `PCFSoftShadowMap`, and `FogExp2` synchronized with the sky dome horizon color.
 
@@ -138,7 +138,7 @@ Never rely on flat plastic colors or external `.jpg` textures that break offline
 - **Pass 3 (Composite + Color Grading)**: Blend `scene + bloom * uBloomStr`, apply shadow/highlight **lift-gain color balance**, contrast/saturation LUT presets (`Golden`, `Vibrant`, `Moody`, `Natural`), and a subtle cinematic vignette.
 
 ### 10. Interactive Controls, Camera & Procedural Audio
-- Provide smooth damped orbit/zoom/touch controls + 4 keyboard-accessible camera presets (`1`–`4`), `Space` auto-orbit, `R` weather toggle, and `M` procedural Web Audio ambient soundscape (synthesized filtered noise for waterfalls, waves, wind, rain, or city hum—started only on user click).
+- Provide smooth damped orbit/zoom/touch controls + 4 keyboard-accessible camera presets (`1`–`4`), `Space` auto-orbit, `R` weather toggle, and `M` procedural Web Audio ambient soundscape (synthesized filtered noise for waterfalls, waves, wind, rain, or city hum, started only on user click).
 
 ---
 
@@ -147,5 +147,5 @@ Never rely on flat plastic colors or external `.jpg` textures that break offline
 - [ ] **Zero external assets**: No `.glb`, `.obj`, `.png`, `.jpg`, or `.mp3` network dependencies.
 - [ ] **Zero per-frame allocations**: Pre-allocate `THREE.Vector3`, `THREE.Color`, `THREE.Quaternion`, and `THREE.Object3D` outside `requestAnimationFrame`.
 - [ ] **Explicit disposal**: Call `.dispose()` when rebuilding procedural meshes or resizing shadow maps.
-- [ ] **Responsive UI**: Glassmorphic HUD collapses cleanly on narrow mobile screens (`< 520px`) and resizes renderer + post-processing `WebGLRenderTarget`s on `window.resize`.
+- [ ] **Responsive UI**: Translucent HUD collapses cleanly on narrow mobile screens (`< 520px`) and resizes renderer + post-processing `WebGLRenderTarget`s on `window.resize`.
 - [ ] **Clean math**: Guard `Math.pow(Math.max(0, t), p)` against negative floating-point epsilon to prevent `NaN` bounding spheres.

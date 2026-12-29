@@ -9,15 +9,16 @@
       --bg: #070c14;
       --surface: rgba(15, 23, 42, 0.78);
       --surface-strong: rgba(15, 23, 42, 0.94);
+      --surface-pill: rgba(15, 23, 42, 0.68);
       --border: rgba(255, 255, 255, 0.11);
       --border-hover: rgba(245, 158, 11, 0.58);
       --text: #f1f5f9;
+      --text-soft: #cbd5e1;
       --muted: #94a3b8;
       --amber: #f59e0b;
       --amber-soft: rgba(245, 158, 11, 0.18);
+      --amber-bright: #fcd34d;
       --amber-text: #fde68a;
-      --sky: #38bdf8;
-      --violet: #a78bfa;
       --radius: 18px;
     }
 
@@ -46,7 +47,7 @@
       overflow: hidden;
       border: 1px solid var(--border);
       background: var(--surface-strong);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
       margin-bottom: 28px;
       min-height: 270px;
       display: flex;
@@ -77,7 +78,7 @@
       flex-wrap: wrap;
       align-items: flex-end;
       justify-content: space-between;
-      gap: 18px;
+      gap: 20px;
     }
 
     .badges {
@@ -95,26 +96,31 @@
       font-size: 11px;
       font-weight: 600;
       letter-spacing: 0.01em;
-      border: 1px solid transparent;
+      background: var(--surface-pill);
+      color: var(--text-soft);
+      border: 1px solid var(--border);
     }
 
-    .badge-amber { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border-color: rgba(251, 191, 36, 0.35); }
-    .badge-sky { background: rgba(14, 165, 233, 0.2); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); }
-    .badge-violet { background: rgba(139, 92, 246, 0.22); color: #ddd6fe; border-color: rgba(167, 139, 250, 0.4); }
+    .badge-accent {
+      background: var(--amber-soft);
+      color: var(--amber-bright);
+      border-color: rgba(245, 158, 11, 0.38);
+    }
 
     h1 {
       font-size: clamp(1.8rem, 3.6vw, 2.55rem);
       font-weight: 800;
       letter-spacing: -0.025em;
-      color: #ffffff;
+      color: var(--text);
       line-height: 1.15;
     }
 
     .hero-desc {
-      color: #cbd5e1;
+      color: var(--text-soft);
       font-size: 0.95rem;
+      line-height: 1.55;
       margin-top: 8px;
-      max-width: 640px;
+      max-width: 62ch;
     }
 
     .hero-actions {
@@ -127,7 +133,8 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 9px 16px;
+      min-height: 38px;
+      padding: 8px 16px;
       border-radius: 12px;
       font-size: 13px;
       font-weight: 600;
@@ -135,11 +142,17 @@
       border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.06);
       color: var(--text);
-      transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
     }
 
-    .btn:hover { background: rgba(255, 255, 255, 0.12); transform: translateY(-1px); }
-    .btn:focus-visible, .filter-btn:focus-visible, .search-input:focus-visible, .card:focus-visible {
+    .btn:hover { background-color: rgba(255, 255, 255, 0.12); transform: translateY(-1px); }
+
+    .btn:focus-visible,
+    .filter-btn:focus-visible,
+    .search-input:focus-visible,
+    .search-clear:focus-visible,
+    .card-link:focus-visible,
+    .tag:focus-visible {
       outline: 2px solid var(--amber);
       outline-offset: 2px;
     }
@@ -150,15 +163,7 @@
       color: var(--amber-text);
     }
 
-    .btn-primary:hover { background: rgba(245, 158, 11, 0.34); }
-
-    .btn-violet {
-      background: rgba(139, 92, 246, 0.18);
-      border-color: rgba(167, 139, 250, 0.45);
-      color: #ede9fe;
-    }
-
-    .btn-violet:hover { background: rgba(139, 92, 246, 0.3); }
+    .btn-primary:hover { background-color: rgba(245, 158, 11, 0.34); }
 
     /* Toolbar */
     .toolbar {
@@ -167,7 +172,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
 
     .filters {
@@ -177,18 +182,19 @@
     }
 
     .filter-btn {
-      padding: 7px 14px;
+      min-height: 36px;
+      padding: 8px 14px;
       border-radius: 12px;
       border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.04);
-      color: #cbd5e1;
+      color: var(--text-soft);
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
     }
 
-    .filter-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+    .filter-btn:hover { background-color: rgba(255, 255, 255, 0.1); color: var(--text); }
 
     .filter-btn.active {
       background: var(--amber-soft);
@@ -205,7 +211,8 @@
 
     .search-input {
       width: 100%;
-      padding: 8px 34px 8px 13px;
+      min-height: 36px;
+      padding: 8px 36px 8px 13px;
       border-radius: 12px;
       border: 1px solid var(--border);
       background: rgba(15, 23, 42, 0.85);
@@ -213,32 +220,40 @@
       font-size: 13px;
     }
 
-    .search-input::placeholder { color: #64748b; }
+    .search-input::placeholder { color: var(--muted); }
 
     .search-clear {
       position: absolute;
-      right: 8px;
+      right: 4px;
       top: 50%;
       transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
       border: none;
+      border-radius: 8px;
       background: transparent;
-      color: #94a3b8;
+      color: var(--muted);
       font-size: 16px;
       cursor: pointer;
       display: none;
-      padding: 2px 5px;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.16s ease, background-color 0.16s ease;
     }
 
+    .search-clear:hover { color: var(--text); background-color: rgba(255, 255, 255, 0.08); }
     .search-clear.visible { display: inline-flex; }
 
     .meta-row {
       font-variant-numeric: tabular-nums;
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       font-size: 12px;
       color: var(--muted);
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
     .kbd {
@@ -249,7 +264,7 @@
       border: 1px solid var(--border);
       border-radius: 6px;
       background: rgba(255, 255, 255, 0.06);
-      color: #cbd5e1;
+      color: var(--text-soft);
     }
 
     /* Grid & Cards */
@@ -269,6 +284,7 @@
     }
 
     .card {
+      position: relative;
       display: flex;
       flex-direction: column;
       border-radius: var(--radius);
@@ -332,7 +348,7 @@
     .launch-label {
       font-size: 11px;
       font-weight: 600;
-      color: #fcd34d;
+      color: var(--amber-bright);
     }
 
     .card-body {
@@ -345,7 +361,14 @@
     .card-title {
       font-size: 1rem;
       font-weight: 700;
-      color: #ffffff;
+      color: var(--text);
+    }
+
+    .card-link::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
     }
 
     .card-desc {
@@ -356,6 +379,8 @@
     }
 
     .tag-row {
+      position: relative;
+      z-index: 2;
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
@@ -364,22 +389,22 @@
 
     .tag {
       font-family: inherit;
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 600;
-      padding: 2px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(255, 255, 255, 0.09);
-      color: #cbd5e1;
+      color: var(--text-soft);
       cursor: pointer;
       transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
     }
 
-    .tag:hover, .tag:focus-visible {
+    .tag:hover,
+    .tag.active {
       background: var(--amber-soft);
       border-color: rgba(245, 158, 11, 0.55);
       color: var(--amber-text);
-      outline: none;
     }
 
     .empty-state {
@@ -392,9 +417,10 @@
       color: var(--muted);
     }
 
-    .empty-state h3 { color: #fff; margin-bottom: 6px; font-size: 1rem; }
+    .empty-state h3 { color: var(--text); margin-bottom: 6px; font-size: 1rem; }
+    .empty-state .btn { margin-top: 14px; }
 
-    /* Category gradients */
+    /* Scene palette backdrops */
     .g-01 { background: linear-gradient(135deg, rgba(217, 119, 6, 0.55), rgba(13, 148, 136, 0.55)); }
     .g-02 { background: linear-gradient(135deg, rgba(2, 132, 199, 0.55), rgba(55, 48, 163, 0.6)); }
     .g-03 { background: linear-gradient(135deg, rgba(236, 72, 153, 0.55), rgba(4, 120, 87, 0.55)); }
@@ -420,7 +446,7 @@
       color: var(--muted);
     }
 
-    footer a { color: #cbd5e1; text-decoration: underline; text-underline-offset: 3px; }
+    footer a { color: var(--text-soft); text-decoration: underline; text-underline-offset: 3px; }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -440,9 +466,9 @@
       <div class="hero-content">
         <div>
           <div class="badges">
-            <span class="badge badge-amber">Pure Code 3D &middot; Zero Assets</span>
-            <span class="badge badge-sky">Three.js + Custom GLSL</span>
-            <span class="badge badge-violet">100% Offline Gallery</span>
+            <span class="badge badge-accent">Pure Code 3D &middot; Zero Assets</span>
+            <span class="badge">Three.js + Custom GLSL</span>
+            <span class="badge">Offline Gallery</span>
           </div>
           <h1>NovelaShaders</h1>
           <p class="hero-desc">
@@ -451,7 +477,7 @@
         </div>
         <div class="hero-actions">
           <button type="button" id="random-btn" class="btn btn-primary" title="Launch a random 3D world (R)">Random World</button>
-          <a href="SKILL.md" class="btn btn-violet">AI Agent SKILL.md &rarr;</a>
+          <a href="SKILL.md" class="btn">AI Agent SKILL.md &rarr;</a>
         </div>
       </div>
     </header>
@@ -478,7 +504,7 @@
     <main id="grid" class="grid" aria-live="polite"></main>
 
     <footer>
-      <span>Built with pure Three.js, GLSL shaders &amp; Web Audio API &middot; Zero CDN required for gallery</span>
+      <span>Built with Three.js, GLSL shaders &amp; Web Audio API &middot; Offline gallery with zero external stylesheets</span>
       <span>MIT License &copy; 2026 <a href="https://github.com/NetherMite-Dev/NovelaShaders" target="_blank" rel="noopener noreferrer">NetherMite-Dev</a></span>
     </footer>
   </div>
@@ -512,16 +538,31 @@
       const filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
       const randomBtn = document.getElementById('random-btn');
 
+      function esc(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
       function syncUrl() {
-        try {
-          const params = new URLSearchParams();
-          if (activeCat !== 'All') params.set('cat', activeCat);
-          const trimmed = query.trim();
-          if (trimmed) params.set('q', trimmed);
-          const qs = params.toString();
-          const next = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
-          window.history.replaceState(null, '', next);
-        } catch (_) {}
+        if (window.location.protocol === 'file:' || !window.history || !window.history.replaceState) return;
+        const params = new URLSearchParams();
+        if (activeCat !== 'All') params.set('cat', activeCat);
+        const trimmed = query.trim();
+        if (trimmed) params.set('q', trimmed);
+        const qs = params.toString();
+        const next = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+        window.history.replaceState(null, '', next);
+      }
+
+      function syncFilterButtons() {
+        filterBtns.forEach(btn => {
+          const isMatch = btn.getAttribute('data-cat') === activeCat;
+          btn.classList.toggle('active', isMatch);
+          btn.setAttribute('aria-pressed', String(isMatch));
+        });
       }
 
       function matchesQuery(scene, q) {
@@ -543,47 +584,38 @@
             <div class="empty-state">
               <h3>No matching 3D worlds found</h3>
               <p>Try clearing your search or switching back to all categories.</p>
-              <button type="button" id="reset-filters-btn" class="btn btn-primary" style="margin-top: 14px;">Reset Filters</button>
+              <button type="button" id="reset-filters-btn" class="btn btn-primary">Reset Filters</button>
             </div>`;
-          const resetBtn = document.getElementById('reset-filters-btn');
-          if (resetBtn) {
-            resetBtn.addEventListener('click', () => {
-              query = '';
-              searchInput.value = '';
-              setCategory('All');
-            });
-          }
           return;
         }
 
         grid.innerHTML = list.map(s => `
-          <a href="${s.file}" class="card">
-            <div class="card-thumb g-${s.id}">
-              ${s.img ? `<img src="${s.img}" alt="${s.title}" />` : ''}
+          <article class="card">
+            <div class="card-thumb g-${esc(s.id)}">
+              ${s.img ? `<img src="${esc(s.img)}" alt="${esc(s.title)}" />` : ''}
               <div class="card-scrim"></div>
               <div class="card-top-row">
-                <span class="pill-id">#${s.id} &middot; ${s.cat}</span>
-                <span class="launch-label">Launch 3D &rarr;</span>
+                <span class="pill-id">#${esc(s.id)} &middot; ${esc(s.cat)}</span>
+                <span class="launch-label" aria-hidden="true">Launch 3D &rarr;</span>
               </div>
             </div>
             <div class="card-body">
-              <h2 class="card-title">${s.title}</h2>
-              <p class="card-desc">${s.desc}</p>
+              <h2 class="card-title"><a href="${esc(s.file)}" class="card-link">${esc(s.title)}</a></h2>
+              <p class="card-desc">${esc(s.desc)}</p>
               <div class="tag-row">
-                ${(s.tags || []).map(t => `<button type="button" class="tag" data-tag="${t}" title="Filter by ${t}">${t}</button>`).join('')}
+                ${(s.tags || []).map(t => {
+                  const isTagActive = q === t.toLowerCase();
+                  return `<button type="button" class="tag${isTagActive ? ' active' : ''}" data-tag="${esc(t)}" aria-pressed="${isTagActive}" title="Filter by ${esc(t)}">${esc(t)}</button>`;
+                }).join('')}
               </div>
             </div>
-          </a>
+          </article>
         `).join('');
       }
 
       function setCategory(cat) {
         activeCat = cat;
-        filterBtns.forEach(btn => {
-          const isMatch = btn.getAttribute('data-cat') === cat;
-          btn.classList.toggle('active', isMatch);
-          btn.setAttribute('aria-pressed', String(isMatch));
-        });
+        syncFilterButtons();
         render();
       }
 
@@ -637,21 +669,22 @@
       });
 
       grid.addEventListener('click', (e) => {
+        if (e.target.closest('#reset-filters-btn')) {
+          query = '';
+          searchInput.value = '';
+          setCategory('All');
+          return;
+        }
         const tagBtn = e.target.closest('.tag[data-tag]');
         if (!tagBtn) return;
-        e.preventDefault();
-        e.stopPropagation();
-        query = tagBtn.getAttribute('data-tag') || '';
+        const nextTag = tagBtn.getAttribute('data-tag') || '';
+        query = query.trim().toLowerCase() === nextTag.toLowerCase() ? '' : nextTag;
         searchInput.value = query;
         render();
       });
 
       if (query) searchInput.value = query;
-      filterBtns.forEach(btn => {
-        const isMatch = btn.getAttribute('data-cat') === activeCat;
-        btn.classList.toggle('active', isMatch);
-        btn.setAttribute('aria-pressed', String(isMatch));
-      });
+      syncFilterButtons();
       render();
     })();
   </script>

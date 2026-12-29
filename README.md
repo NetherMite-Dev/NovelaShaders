@@ -20,9 +20,9 @@
 
 ## Overview
 
-**NovelaShaders** is an open-source showcase and engineering blueprint for building **realistic, interactive, 60 FPS 3D environments** directly in the browser using **Three.js**, **custom GLSL shaders**, **procedural Canvas PBR textures**, and **Web Audio synthesis**, with **zero external `.glb` models, zero image textures, and zero audio files**.
+NovelaShaders is a collection of 11 interactive 3D WebGL worlds built in the browser with Three.js, custom GLSL shaders, procedural Canvas PBR textures, and Web Audio synthesis. None of the scenes depend on external `.glb` models, image textures, or audio files.
 
-The gallery launcher ([`index.html`](./index.html)) uses **100% self-contained zero-CDN CSS and JavaScript** with instant live search, shader feature tags, category filters, keyboard shortcuts, and a random-world launcher. Every world is a **single self-contained HTML file**, accompanied by [`SKILL.md`](./SKILL.md) so AI coding agents (**Gemini, Claude Code, Cursor, Windsurf, GitHub Copilot**) can learn the exact 10-pillar pipeline and generate new procedural 3D worlds on demand.
+The gallery launcher ([`index.html`](./index.html)) ships with inline CSS and JavaScript (no external stylesheets or scripts), live search, clickable shader-tag filters, URL query state (`?cat=...&q=...`), keyboard shortcuts, and a random-world launcher. Each world is a single HTML file, paired with [`SKILL.md`](./SKILL.md) so coding agents (Gemini, Claude Code, Cursor, Windsurf, GitHub Copilot) can follow the same 10-pillar pipeline to generate new scenes.
 
 ---
 
@@ -86,6 +86,7 @@ Launch the full zero-CDN interactive gallery at **[`index.html`](./index.html)**
 | **`Esc`** | Clear search |
 | **`1` – `4`** | Switch category filters (`All`, `Village`, `City`, `Nature`) |
 | **`R`** | Launch a random 3D world |
+| **Click tag** | Filter worlds by shader feature tag (click again to clear) |
 
 ### Inside Every 3D Scene
 
@@ -127,4 +128,4 @@ npx serve .
 
 Contributions, new procedural worlds, and shader optimizations are welcome. See [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines.
 
-Released under the **[MIT License](./LICENSE)** © 2026 [NetherMite-Dev](https://github.com/NetherMite-Dev). If **NovelaShaders** helped you build or learn procedural 3D WebGL, please consider giving it a star!
+Released under the [MIT License](./LICENSE) © 2026 [NetherMite-Dev](https://github.com/NetherMite-Dev).
