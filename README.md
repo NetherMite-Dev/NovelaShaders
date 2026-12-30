@@ -22,7 +22,7 @@
 
 NovelaShaders is a collection of 11 interactive 3D WebGL worlds built in the browser with Three.js, custom GLSL shaders, procedural Canvas PBR textures, and Web Audio synthesis. None of the scenes depend on external `.glb` models, image textures, or audio files.
 
-The gallery launcher ([`index.html`](./index.html)) ships with inline CSS and JavaScript (no external stylesheets or scripts), live search, clickable shader-tag filters, URL query state (`?cat=...&q=...`), keyboard shortcuts, and a random-world launcher. Each world is a single HTML file, paired with [`SKILL.md`](./SKILL.md) so coding agents (Gemini, Claude Code, Cursor, Windsurf, GitHub Copilot) can follow the same 10-pillar pipeline to generate new scenes.
+The gallery launcher ([`index.html`](./index.html)) ships with inline CSS and JavaScript (no external stylesheets or scripts), live search, clickable shader-tag filters, URL query state (`?cat=...&q=...&scene=01`), an in-gallery Theater Player with Prev/Next world cycling, keyboard shortcuts, and a filtered random-world launcher. Each world is a single HTML file, paired with [`SKILL.md`](./SKILL.md) so coding agents (Gemini, Claude Code, Cursor, Windsurf, GitHub Copilot) can follow the same 10-pillar pipeline to generate new scenes.
 
 ---
 
@@ -85,7 +85,9 @@ Launch the full zero-CDN interactive gallery at **[`index.html`](./index.html)**
 | **`/`** | Focus live world/shader search |
 | **`Esc`** | Clear search |
 | **`1` – `4`** | Switch category filters (`All`, `Village`, `City`, `Nature`) |
-| **`R`** | Launch a random 3D world |
+| **`R`** | Launch a random 3D world from the active filter |
+| **`[` / `]`** | Cycle previous / next 3D world inside the Theater Player |
+| **`Esc`** | Close the Theater Player or clear search |
 | **Click tag** | Filter worlds by shader feature tag (click again to clear) |
 
 ### Inside Every 3D Scene
@@ -120,6 +122,9 @@ git clone https://github.com/NetherMite-Dev/NovelaShaders.git
 cd NovelaShaders
 # Open index.html directly in your browser, or run a lightweight local server:
 npx serve .
+
+# Optional: validate all HTML scripts, zero-CDN rules, links, and GLSL directives
+node scripts/validate.mjs
 ```
 
 ---

@@ -433,6 +433,55 @@
     .g-10 { background: linear-gradient(135deg, rgba(6, 182, 212, 0.55), rgba(49, 46, 129, 0.7)); }
     .g-11 { background: linear-gradient(135deg, rgba(234, 88, 12, 0.55), rgba(4, 120, 87, 0.55)); }
 
+    /* Theater Player Modal */
+    .theater {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      background: var(--bg);
+    }
+
+    .theater.open { display: flex; }
+
+    .theater-bar {
+      height: 52px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface-strong);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .theater-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .theater-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .theater-frame {
+      flex: 1;
+      width: 100%;
+      border: 0;
+      background: var(--bg);
+    }
+
+    .theater .btn { min-height: 34px; padding: 6px 11px; font-size: 12px; }
+
     footer {
       margin-top: 48px;
       padding-top: 22px;
@@ -498,7 +547,7 @@
 
     <div class="meta-row">
       <span id="count-label">Showing 11 of 11 procedural worlds</span>
-      <span>Shortcuts: <span class="kbd">/</span> search &middot; <span class="kbd">1</span>–<span class="kbd">4</span> filter &middot; <span class="kbd">R</span> random</span>
+      <span>Shortcuts: <span class="kbd">/</span> search &middot; <span class="kbd">1</span>–<span class="kbd">4</span> filter &middot; <span class="kbd">R</span> random &middot; <span class="kbd">[</span>/<span class="kbd">]</span> prev/next</span>
     </div>
 
     <main id="grid" class="grid" aria-live="polite"></main>
@@ -507,6 +556,22 @@
       <span>Built with Three.js, GLSL shaders &amp; Web Audio API &middot; Offline gallery with zero external stylesheets</span>
       <span>MIT License &copy; 2026 <a href="https://github.com/NetherMite-Dev/NovelaShaders" target="_blank" rel="noopener noreferrer">NetherMite-Dev</a></span>
     </footer>
+  </div>
+
+  <div id="theater" class="theater" role="dialog" aria-modal="true" aria-labelledby="theater-title" aria-hidden="true">
+    <div class="theater-bar">
+      <div class="theater-group">
+        <button type="button" id="theater-close" class="btn" title="Back to gallery (Esc)">&larr; Gallery</button>
+        <span id="theater-pill" class="pill-id">#01</span>
+        <span id="theater-title" class="theater-title">Scene</span>
+      </div>
+      <div class="theater-group">
+        <button type="button" id="theater-prev" class="btn" title="Previous world ([)">&lsaquo; Prev</button>
+        <button type="button" id="theater-next" class="btn" title="Next world (])">Next &rsaquo;</button>
+        <a id="theater-standalone" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary" title="Open standalone scene in new tab">Standalone &nearr;</a>
+      </div>
+    </div>
+    <iframe id="theater-frame" class="theater-frame" title="Interactive 3D WebGL scene"></iframe>
   </div>
 
   <script>
@@ -530,6 +595,8 @@
       const initCat = urlParams.get('cat');
       let activeCat = VALID_CATS.includes(initCat) ? initCat : 'All';
       let query = urlParams.get('q') || '';
+      let activeSceneId = null;
+      let lastTriggerEl = null;
 
       const grid = document.getElementById('grid');
       const countLabel = document.getElementById('count-label');
@@ -537,6 +604,14 @@
       const searchClear = document.getElementById('search-clear');
       const filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
       const randomBtn = document.getElementById('random-btn');
+      const theater = document.getElementById('theater');
+      const theaterFrame = document.getElementById('theater-frame');
+      const theaterPill = document.getElementById('theater-pill');
+      const theaterTitle = document.getElementById('theater-title');
+      const theaterStandalone = document.getElementById('theater-standalone');
+      const theaterClose = document.getElementById('theater-close');
+      const theaterPrev = document.getElementById('theater-prev');
+      const theaterNext = document.getElementById('theater-next');
 
       function esc(str) {
         return String(str)
@@ -546,15 +621,58 @@
           .replace(/"/g, '&quot;');
       }
 
+      function getFilteredScenes() {
+        const q = query.trim().toLowerCase();
+        return SCENES.filter(s => (activeCat === 'All' || s.cat === activeCat) && matchesQuery(s, q));
+      }
+
       function syncUrl() {
         if (window.location.protocol === 'file:' || !window.history || !window.history.replaceState) return;
         const params = new URLSearchParams();
         if (activeCat !== 'All') params.set('cat', activeCat);
         const trimmed = query.trim();
         if (trimmed) params.set('q', trimmed);
+        if (activeSceneId) params.set('scene', activeSceneId);
         const qs = params.toString();
         const next = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
         window.history.replaceState(null, '', next);
+      }
+
+      function openScene(scene, triggerEl) {
+        if (!scene) return;
+        if (triggerEl) lastTriggerEl = triggerEl;
+        activeSceneId = scene.id;
+        theaterPill.textContent = `#${scene.id} · ${scene.cat}`;
+        theaterTitle.textContent = scene.title;
+        theaterStandalone.href = scene.file;
+        theaterFrame.title = `${scene.title} interactive 3D world`;
+        theaterFrame.src = scene.file;
+        theater.classList.add('open');
+        theater.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        syncUrl();
+        theaterClose.focus();
+      }
+
+      function closeTheater() {
+        if (!activeSceneId) return;
+        activeSceneId = null;
+        theater.classList.remove('open');
+        theater.setAttribute('aria-hidden', 'true');
+        theaterFrame.src = 'about:blank';
+        document.body.style.overflow = '';
+        syncUrl();
+        if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
+          lastTriggerEl.focus();
+        }
+      }
+
+      function stepScene(delta) {
+        const pool = getFilteredScenes();
+        const list = pool.length ? pool : SCENES;
+        const curIdx = list.findIndex(s => s.id === activeSceneId);
+        const nextIdx = curIdx === -1 ? 0 : (curIdx + delta + list.length) % list.length;
+        openScene(list[nextIdx]);
       }
 
       function syncFilterButtons() {
@@ -573,7 +691,7 @@
 
       function render() {
         const q = query.trim().toLowerCase();
-        const list = SCENES.filter(s => (activeCat === 'All' || s.cat === activeCat) && matchesQuery(s, q));
+        const list = getFilteredScenes();
 
         countLabel.textContent = `Showing ${list.length} of ${SCENES.length} procedural worlds`;
         searchClear.classList.toggle('visible', q.length > 0);
@@ -600,7 +718,7 @@
               </div>
             </div>
             <div class="card-body">
-              <h2 class="card-title"><a href="${esc(s.file)}" class="card-link">${esc(s.title)}</a></h2>
+              <h2 class="card-title"><a href="${esc(s.file)}" class="card-link" data-scene-id="${esc(s.id)}">${esc(s.title)}</a></h2>
               <p class="card-desc">${esc(s.desc)}</p>
               <div class="tag-row">
                 ${(s.tags || []).map(t => {
@@ -636,9 +754,16 @@
       });
 
       function launchRandom() {
-        const pick = SCENES[Math.floor(Math.random() * SCENES.length)];
-        window.location.href = pick.file;
+        const filtered = getFilteredScenes();
+        const base = filtered.length ? filtered : SCENES;
+        const pool = base.length > 1 && activeSceneId ? base.filter(s => s.id !== activeSceneId) : base;
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        openScene(pick, randomBtn);
       }
+
+      theaterClose.addEventListener('click', closeTheater);
+      theaterPrev.addEventListener('click', () => stepScene(-1));
+      theaterNext.addEventListener('click', () => stepScene(1));
 
       randomBtn.addEventListener('click', launchRandom);
 
@@ -651,6 +776,11 @@
           searchInput.focus();
           return;
         }
+        if (e.key === 'Escape' && activeSceneId) {
+          e.preventDefault();
+          closeTheater();
+          return;
+        }
         if (e.key === 'Escape' && document.activeElement === searchInput) {
           query = '';
           searchInput.value = '';
@@ -660,8 +790,13 @@
         }
         if (typing) return;
 
+        if (activeSceneId) {
+          if (e.key === '[') { e.preventDefault(); stepScene(-1); return; }
+          if (e.key === ']') { e.preventDefault(); stepScene(1); return; }
+        }
+
         const keyMap = { '1': 'All', '2': 'Village', '3': 'City', '4': 'Nature' };
-        if (keyMap[e.key]) {
+        if (keyMap[e.key] && !activeSceneId) {
           setCategory(keyMap[e.key]);
         } else if (e.key === 'r' || e.key === 'R') {
           launchRandom();
@@ -676,16 +811,29 @@
           return;
         }
         const tagBtn = e.target.closest('.tag[data-tag]');
-        if (!tagBtn) return;
-        const nextTag = tagBtn.getAttribute('data-tag') || '';
-        query = query.trim().toLowerCase() === nextTag.toLowerCase() ? '' : nextTag;
-        searchInput.value = query;
-        render();
+        if (tagBtn) {
+          const nextTag = tagBtn.getAttribute('data-tag') || '';
+          query = query.trim().toLowerCase() === nextTag.toLowerCase() ? '' : nextTag;
+          searchInput.value = query;
+          render();
+          return;
+        }
+        const cardLink = e.target.closest('.card-link[data-scene-id]');
+        if (cardLink && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+          e.preventDefault();
+          const scene = SCENES.find(s => s.id === cardLink.getAttribute('data-scene-id'));
+          openScene(scene, cardLink);
+        }
       });
 
       if (query) searchInput.value = query;
       syncFilterButtons();
       render();
+      const initScene = urlParams.get('scene');
+      if (initScene) {
+        const match = SCENES.find(s => s.id === initScene);
+        if (match) openScene(match);
+      }
     })();
   </script>
 </body>
