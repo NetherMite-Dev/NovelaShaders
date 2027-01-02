@@ -10,21 +10,15 @@
 [![AI Agent Skill](https://img.shields.io/badge/AI%20Agent-SKILL.md-8b5cf6?style=for-the-badge)](./SKILL.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-10b981?style=for-the-badge)](./LICENSE)
 
-<br />
-
 <img src="screenshots/01-whispering-falls-cottage.png" alt="NovelaShaders: Whispering Falls Cottage 3D WebGL Scene" width="100%" />
 
 </div>
-
----
 
 ## Overview
 
 NovelaShaders is a collection of 11 interactive 3D WebGL worlds built in the browser with Three.js, custom GLSL shaders, procedural Canvas PBR textures, and Web Audio synthesis. None of the scenes depend on external `.glb` models, image textures, or audio files.
 
 The gallery launcher ([`index.html`](./index.html)) ships with inline CSS and JavaScript (no external stylesheets or scripts), live search, clickable shader-tag filters, URL query state (`?cat=...&q=...&scene=01`), an in-gallery Theater Player with Prev/Next world cycling, keyboard shortcuts, and a filtered random-world launcher. Each world is a single HTML file, paired with [`SKILL.md`](./SKILL.md) so coding agents (Gemini, Claude Code, Cursor, Windsurf, GitHub Copilot) can follow the same 10-pillar pipeline to generate new scenes.
-
----
 
 ## Rendering Pipeline Architecture
 
@@ -54,8 +48,6 @@ flowchart LR
 | 9 | **Color Grading** | ACES Filmic tone mapping, shadow/highlight lift-gain balance, saturation/contrast presets (`Golden`, `Vibrant`, `Moody`, `Natural`) & vignette |
 | 10 | **Effective Trees Texture** | Sculpted multi-tier bough geometry textured with procedural furrowed bark and layered pine-needle PBR maps |
 
----
-
 ## Interactive 3D Worlds (11 Scenes)
 
 Launch the full zero-CDN interactive gallery at **[`index.html`](./index.html)** (or live via [GitHub Pages](https://nethermite-dev.github.io/NovelaShaders/)):
@@ -74,8 +66,6 @@ Launch the full zero-CDN interactive gallery at **[`index.html`](./index.html)**
 | 10 | **Bioluminescent Tropical Cove** | Nature | Starlit sandy lagoon, curved procedural palms, basalt sea arch & glowing cyan plankton | [Open Scene](./scenes/10-bioluminescent-cove.html) |
 | 11 | **Red Rock Desert Oasis** | Nature | Stratified sandstone mesas, curved ringed palms with coconuts & 10 arched fronds, desert tent & campfire glow | [Open Scene](./scenes/11-desert-oasis-canyon.html) |
 
----
-
 ## Controls & Shortcuts
 
 ### Gallery (`index.html`)
@@ -83,7 +73,6 @@ Launch the full zero-CDN interactive gallery at **[`index.html`](./index.html)**
 | Input | Action |
 |---|---|
 | **`/`** | Focus live world/shader search |
-| **`Esc`** | Clear search |
 | **`1` – `4`** | Switch category filters (`All`, `Village`, `City`, `Nature`) |
 | **`R`** | Launch a random 3D world from the active filter |
 | **`[` / `]`** | Cycle previous / next 3D world inside the Theater Player |
@@ -101,8 +90,6 @@ Launch the full zero-CDN interactive gallery at **[`index.html`](./index.html)**
 | **`R`** | Toggle weather / atmospheric particles |
 | **`M`** | Toggle synthesized Web Audio ambient soundscape |
 
----
-
 ## Teach Your AI Agent with `SKILL.md`
 
 Copy [`SKILL.md`](./SKILL.md) into your AI coding agent's skills directory (Gemini, Claude Code, Cursor, Windsurf, or GitHub Copilot) and prompt:
@@ -110,8 +97,6 @@ Copy [`SKILL.md`](./SKILL.md) into your AI coding agent's skills directory (Gemi
 ```text
 Using SKILL.md, build a single-file interactive 3D floating sky island with a windmill, waterfall, Voronoi caustics, PBR textures, volumetric sunset rays, and selective bloom.
 ```
-
----
 
 ## Local Setup
 
@@ -127,10 +112,8 @@ npx serve .
 node scripts/validate.mjs
 ```
 
----
-
 ## Contributing & License
 
 Contributions, new procedural worlds, and shader optimizations are welcome. See [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines.
 
-Released under the [MIT License](./LICENSE) © 2026 [NetherMite-Dev](https://github.com/NetherMite-Dev).
+Released under the [MIT License](./LICENSE) © 2026–2027 [NetherMite-Dev](https://github.com/NetherMite-Dev).

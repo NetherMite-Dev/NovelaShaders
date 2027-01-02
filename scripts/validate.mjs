@@ -41,7 +41,7 @@ function checkScriptSyntax(file, code, idx) {
     const msg = (err.stderr ? err.stderr.toString('utf8') : err.message).trim().split('\n')[0];
     errors.push(`${file} <script #${idx + 1}>: ${msg}`);
   } finally {
-    try { fs.unlinkSync(tmp); } catch {}
+    fs.rmSync(tmp, { force: true });
   }
 }
 

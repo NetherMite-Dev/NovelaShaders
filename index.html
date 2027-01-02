@@ -15,8 +15,13 @@
       --text: #f1f5f9;
       --text-soft: #cbd5e1;
       --muted: #94a3b8;
+      --btn-bg: rgba(255, 255, 255, 0.06);
+      --btn-hover: rgba(255, 255, 255, 0.12);
       --amber: #f59e0b;
       --amber-soft: rgba(245, 158, 11, 0.18);
+      --amber-strong: rgba(245, 158, 11, 0.24);
+      --amber-hover: rgba(245, 158, 11, 0.34);
+      --amber-border: rgba(245, 158, 11, 0.62);
       --amber-bright: #fcd34d;
       --amber-text: #fde68a;
       --radius: 18px;
@@ -104,7 +109,7 @@
     .badge-accent {
       background: var(--amber-soft);
       color: var(--amber-bright);
-      border-color: rgba(245, 158, 11, 0.38);
+      border-color: var(--amber-border);
     }
 
     h1 {
@@ -140,30 +145,31 @@
       font-weight: 600;
       cursor: pointer;
       border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.06);
+      background: var(--btn-bg);
       color: var(--text);
       transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
     }
 
-    .btn:hover { background-color: rgba(255, 255, 255, 0.12); transform: translateY(-1px); }
+    .btn:hover { background-color: var(--btn-hover); transform: translateY(-1px); }
 
     .btn:focus-visible,
     .filter-btn:focus-visible,
     .search-input:focus-visible,
     .search-clear:focus-visible,
     .card-link:focus-visible,
-    .tag:focus-visible {
+    .tag:focus-visible,
+    footer a:focus-visible {
       outline: 2px solid var(--amber);
       outline-offset: 2px;
     }
 
     .btn-primary {
-      background: rgba(245, 158, 11, 0.24);
-      border-color: rgba(245, 158, 11, 0.65);
+      background: var(--amber-strong);
+      border-color: var(--amber-border);
       color: var(--amber-text);
     }
 
-    .btn-primary:hover { background-color: rgba(245, 158, 11, 0.34); }
+    .btn-primary:hover { background-color: var(--amber-hover); }
 
     /* Toolbar */
     .toolbar {
@@ -198,7 +204,7 @@
 
     .filter-btn.active {
       background: var(--amber-soft);
-      border-color: rgba(245, 158, 11, 0.72);
+      border-color: var(--amber-border);
       color: var(--amber-text);
     }
 
@@ -211,11 +217,11 @@
 
     .search-input {
       width: 100%;
-      min-height: 36px;
-      padding: 8px 36px 8px 13px;
+      min-height: 38px;
+      padding: 8px 40px 8px 13px;
       border-radius: 12px;
       border: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.85);
+      background: var(--surface-strong);
       color: var(--text);
       font-size: 13px;
     }
@@ -224,11 +230,11 @@
 
     .search-clear {
       position: absolute;
-      right: 4px;
+      right: 2px;
       top: 50%;
       transform: translateY(-50%);
-      width: 28px;
-      height: 28px;
+      width: 34px;
+      height: 34px;
       border: none;
       border-radius: 8px;
       background: transparent;
@@ -263,7 +269,7 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       border: 1px solid var(--border);
       border-radius: 6px;
-      background: rgba(255, 255, 255, 0.06);
+      background: var(--btn-bg);
       color: var(--text-soft);
     }
 
@@ -341,8 +347,8 @@
       padding: 3px 8px;
       border-radius: 7px;
       background: rgba(0, 0, 0, 0.48);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #e2e8f0;
+      border: 1px solid var(--border);
+      color: var(--text);
     }
 
     .launch-label {
@@ -403,7 +409,7 @@
     .tag:hover,
     .tag.active {
       background: var(--amber-soft);
-      border-color: rgba(245, 158, 11, 0.55);
+      border-color: var(--amber-border);
       color: var(--amber-text);
     }
 
@@ -446,8 +452,8 @@
     .theater.open { display: flex; }
 
     .theater-bar {
-      height: 52px;
-      padding: 0 16px;
+      min-height: 52px;
+      padding: 6px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -480,7 +486,13 @@
       background: var(--bg);
     }
 
-    .theater .btn { min-height: 34px; padding: 6px 11px; font-size: 12px; }
+    .theater .btn { min-height: 36px; padding: 6px 12px; font-size: 12px; }
+
+    @media (max-width: 640px) {
+      .theater-bar { padding: 8px 10px; gap: 8px; }
+      #theater-pill { display: none; }
+      .theater .btn { padding: 6px 9px; }
+    }
 
     footer {
       margin-top: 48px;
@@ -554,7 +566,7 @@
 
     <footer>
       <span>Built with Three.js, GLSL shaders &amp; Web Audio API &middot; Offline gallery with zero external stylesheets</span>
-      <span>MIT License &copy; 2026 <a href="https://github.com/NetherMite-Dev/NovelaShaders" target="_blank" rel="noopener noreferrer">NetherMite-Dev</a></span>
+      <span>MIT License &copy; 2026&ndash;2027 <a href="https://github.com/NetherMite-Dev/NovelaShaders" target="_blank" rel="noopener noreferrer">NetherMite-Dev</a></span>
     </footer>
   </div>
 
@@ -640,6 +652,7 @@
 
       function openScene(scene, triggerEl) {
         if (!scene) return;
+        const wasOpen = theater.classList.contains('open');
         if (triggerEl) lastTriggerEl = triggerEl;
         activeSceneId = scene.id;
         theaterPill.textContent = `#${scene.id} · ${scene.cat}`;
@@ -651,7 +664,7 @@
         theater.setAttribute('aria-hidden', 'false');
         document.body.style.overflow = 'hidden';
         syncUrl();
-        theaterClose.focus();
+        if (!wasOpen) theaterClose.focus();
       }
 
       function closeTheater() {
